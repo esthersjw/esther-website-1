@@ -4,6 +4,7 @@ import {
   workflowColumns,
   workDimensions,
 } from './homeData';
+import { xhsCategories } from './xhsNotes';
 
 function DesktopIcon({ icon }) {
   return (
@@ -17,11 +18,40 @@ function DesktopIcon({ icon }) {
   );
 }
 
-function FolderIcon({ href, win, extension, label }) {
+function FolderIcon({ href, win, extension, label, image }) {
   return (
     <div className="folder-icon" data-href={href} data-win={win}>
-      <div className={`folder-icon-art file${extension === '.git' ? ' ext-git' : ' ext-html'}`} data-ext={extension}></div>
+      <div className={`folder-icon-art file${extension === '.git' ? ' ext-git' : ' ext-html'}${image ? ' has-image' : ''}`} data-ext={extension}>
+        {image && <img src={image.src} alt={image.alt} loading="lazy" />}
+      </div>
       <div className="folder-icon-label">{label}</div>
+    </div>
+  );
+}
+
+function XhsFolderWindow({ category }) {
+  return (
+    <div id={`win-xhs-${category.id}`} className="window-template" style={{ display: 'none' }}>
+      <div className="os-window xhs-window" data-title={category.name} data-url="xiaohongshu.com/@Esther不二">
+        <div className="os-body win-xhs">
+          <div className="xhs-head">
+            <div className="xhs-head-title">{category.num} {category.name}</div>
+            <div className="xhs-head-sub">{category.notes.length} 篇 · 点击卡片去小红书看</div>
+          </div>
+          <div className="xhs-grid">
+            {category.notes.map((note) => (
+              <a key={note.id} className="xhs-card" href={note.url} target="_blank" rel="noopener noreferrer">
+                <div className="xhs-cover">
+                  <img src={`xhs-covers/${note.id}.webp`} alt="" loading="lazy" draggable="false" />
+                  {note.video && <span className="xhs-play" aria-label="视频">▶</span>}
+                </div>
+                <div className="xhs-title">{note.title}</div>
+                <div className="xhs-meta">♥ {note.likes}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -29,6 +59,17 @@ function FolderIcon({ href, win, extension, label }) {
 function WindowTemplates() {
   return (
     <>
+      <div id="win-tutorial-archive" className="window-template" style={{ display: 'none' }}>
+        <div className="os-window" data-title="教程存档" data-url="hiesther.me/tutorials" style={{ width: '400px' }}>
+          <div className="os-body win-folder">
+            {desktopIcons.filter((icon) => icon.archived && !icon.hidden).map((icon) => (
+              <FolderIcon key={icon.label} href={icon.href} extension={icon.extension} label={icon.label} image={icon.image} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {xhsCategories.map((c) => <XhsFolderWindow key={c.id} category={c} />)}
       <div id="win-sayhi" className="window-template" style={{ display: 'none' }}>
         <div className="os-window" data-title="Work With Me" data-url="esther.sjw@gmail.com">
           <div className="os-body win-sayhi">
@@ -149,7 +190,7 @@ function HomeTab() {
         <nav aria-label="网站主要内容">
           <a href="tutorials/人生系统/">用两个 Agent 搭建人生系统</a>
           <a href="tutorials/esther-design-system/">Esther Design System</a>
-          <a href="tutorials/personal-dashboard/">不二的个人看板</a>
+          {/* 已隐藏：<a href="tutorials/personal-dashboard/">不二的个人看板</a> */}
           <a href="tutorials/Build-Your-Own-Tool/">用 Agent 开发自己的工具</a>
           <a href="tutorials/cola+ob自媒体分享/">Cola + Obsidian 自媒体工作流</a>
         </nav>
@@ -170,7 +211,7 @@ function HomeTab() {
         <div className="desktop-surface" id="desktopSurface">
           {wallpaperStars.map((style, index) => <span key={index} className="wp-star" style={style}>✦</span>)}
           <div className="desktop-sticker" id="buerSticker"><img src="esther-sticker.png" alt="不二" /></div>
-          <div className="desktop-icons">{desktopIcons.map((icon) => <DesktopIcon key={icon.label} icon={icon} />)}</div>
+          <div className="desktop-icons">{desktopIcons.filter((icon) => !icon.hidden && !icon.archived).map((icon) => <DesktopIcon key={icon.label} icon={icon} />)}</div>
           <WindowTemplates />
         </div>
       </div>
@@ -211,7 +252,7 @@ function WorksTab() {
         </div>
         <div className="section-label" style={{ marginTop: '64px' }}>ls works/</div><h2 className="section-heading">作品集</h2>
         <div className="works-grid">
-          {workDimensions.map((dimension) => <div className="work-dim" key={dimension.number}><div className="dim-num">{dimension.number}</div><h3>{dimension.title}</h3>{dimension.description && <p className="dim-desc">{dimension.description}</p>}{dimension.links && <div className="dim-works-list">{dimension.links.map(([icon, href, label]) => <a className="dim-work-item" href={href} target="_blank" key={label}><span className="dim-work-icon">{icon}</span><span>{label}</span></a>)}</div>}{dimension.empty && <div className="dim-empty">{dimension.empty}</div>}</div>)}
+          {workDimensions.map((dimension) => <div className="work-dim" key={dimension.number}><div className="dim-num">{dimension.number}</div><h3>{dimension.title}</h3>{dimension.description && <p className="dim-desc">{dimension.description}</p>}{dimension.links && <div className="dim-works-list">{dimension.links.filter((link) => !link[3]?.hidden).map(([icon, href, label]) => <a className="dim-work-item" href={href} target="_blank" key={label}><span className="dim-work-icon">{icon}</span><span>{label}</span></a>)}</div>}{dimension.empty && <div className="dim-empty">{dimension.empty}</div>}</div>)}
         </div>
       </div>
     </main>

@@ -13,22 +13,29 @@ export const wallpaperStars = [
 ].map(([top, left, size, opacity, duration, wobbleDuration, delay]) => ({ top, left, '--size': size, '--op': opacity, '--dur': duration, '--wdur': wobbleDuration, '--delay': delay }));
 
 export const desktopIcons = [
-  { href: 'tutorials/域名教程/', style: { top: '24px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '域名教程' },
-  { href: 'tutorials/人生系统/', style: { top: '114px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '人生系统' },
-  { href: 'tutorials/部署教程/', style: { top: '204px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '部署教程' },
-  { href: 'tutorials/直播分享/', style: { top: '294px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '和AI搭档生活' },
-  { href: 'tutorials/cola+ob%E8%87%AA%E5%AA%92%E4%BD%93%E5%88%86%E4%BA%AB/', style: { top: '384px', right: '24px' }, artClassName: 'dicon-art file', extension: '', image: { src: 'icon-cola-obsidian.jpg', alt: '' }, label: 'Cola+OB自媒体' },
-  { href: 'tutorials/09-%E5%BF%83%E7%90%86%E5%AD%A6%E4%B9%A6%E5%BA%93%E7%9F%A5%E8%AF%86%E7%BD%91%E7%BB%9C.html', style: { top: '474px', right: '24px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '不二的书架' },
-  { win: 'win-design-skill', style: { top: '24px', right: '114px' }, artClassName: 'dicon-art folder', label: 'Design Skill' },
-  { href: 'tutorials/Build-Your-Own-Tool/', style: { top: '114px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: 'Build Your Tool' },
-  { href: 'tutorials/personal-dashboard/', style: { top: '204px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '不二的个人看板' },
-  { win: 'win-sayhi', style: { top: '294px', right: '114px' }, artClassName: 'dicon-art folder', label: 'Work With Me' },
-  { win: 'win-cola', style: { top: '384px', right: '114px' }, artClassName: 'dicon-art app-cola', image: { src: 'cola-avatar.png', alt: 'Cola' }, label: 'Cola' },
-  { href: 'tutorials/arch-to-ai/', style: { top: '474px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '建筑转AI' },
-  { win: 'win-website-history', style: { top: '24px', right: '204px' }, artClassName: 'dicon-art folder', label: '网页进化史' },
-  { href: 'https://esthersjw.github.io/write-then-publish/', style: { top: '114px', right: '204px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '写了就发' },
-  { href: 'tutorials/V-sharing/', style: { top: '204px', right: '204px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: 'Better Me' },
-  { href: 'happy-birthday/', style: { top: '294px', right: '204px' }, artClassName: 'dicon-art birthday-icon', label: '生日快乐！', birthday: true },
+  // hidden: true → 代码保留，但不在桌面显示
+  // archived: true → 不在桌面显示，收进「教程存档」文件夹
+  { win: 'win-tutorial-archive', style: { top: '294px', right: '114px' }, artClassName: 'dicon-art folder', label: '教程存档' },
+  { href: 'tutorials/域名教程/', style: { top: '24px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '域名教程', archived: true },
+  { href: 'tutorials/人生系统/', style: { top: '114px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '人生系统', archived: true },
+  { href: 'tutorials/部署教程/', style: { top: '204px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '部署教程', archived: true },
+  { href: 'tutorials/直播分享/', style: { top: '294px', right: '24px' }, artClassName: 'dicon-art file ext-md', extension: '.md', label: '和AI搭档生活', archived: true },
+  { href: 'tutorials/cola+ob%E8%87%AA%E5%AA%92%E4%BD%93%E5%88%86%E4%BA%AB/', style: { top: '384px', right: '24px' }, artClassName: 'dicon-art file', extension: '', image: { src: 'icon-cola-obsidian.jpg', alt: '' }, label: 'Cola+OB自媒体', archived: true },
+  { href: 'tutorials/09-%E5%BF%83%E7%90%86%E5%AD%A6%E4%B9%A6%E5%BA%93%E7%9F%A5%E8%AF%86%E7%BD%91%E7%BB%9C.html', style: { top: '294px', right: '24px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '不二的书架' },
+  { win: 'win-design-skill', style: { top: '204px', right: '24px' }, artClassName: 'dicon-art folder', label: 'Design Skill' },
+  { href: 'tutorials/Build-Your-Own-Tool/', style: { top: '114px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: 'Build Your Tool', archived: true },
+  { href: 'tutorials/personal-dashboard/', style: { top: '204px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '不二的个人看板', hidden: true },
+  { win: 'win-sayhi', style: { top: '384px', right: '114px' }, artClassName: 'dicon-art folder', label: 'Work With Me' },
+  { win: 'win-cola', style: { top: '384px', right: '114px' }, artClassName: 'dicon-art app-cola', image: { src: 'cola-avatar.png', alt: 'Cola' }, label: 'Cola', hidden: true },
+  { href: 'tutorials/arch-to-ai/', style: { top: '474px', right: '114px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '建筑转AI', archived: true },
+  { win: 'win-website-history', style: { top: '204px', right: '114px' }, artClassName: 'dicon-art folder', label: '网页进化史' },
+  { href: 'https://esthersjw.github.io/write-then-publish/', style: { top: '114px', right: '204px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: '写了就发', hidden: true },
+  { href: 'tutorials/V-sharing/', style: { top: '204px', right: '204px' }, artClassName: 'dicon-art file ext-html', extension: '.html', label: 'Better Me', archived: true },
+  { win: 'win-xhs-aesthetic', style: { top: '24px', right: '114px' }, artClassName: 'dicon-art folder', label: '审美与作品' },
+  { win: 'win-xhs-creator', style: { top: '24px', right: '24px' }, artClassName: 'dicon-art folder', label: '创作与效率' },
+  { win: 'win-xhs-arch-to-ai', style: { top: '114px', right: '114px' }, artClassName: 'dicon-art folder', label: '建筑转AI与OPC' },
+  { win: 'win-xhs-life-lab', style: { top: '114px', right: '24px' }, artClassName: 'dicon-art folder', label: '观点与生活实验' },
+  { href: 'happy-birthday/', style: { top: '294px', right: '204px' }, artClassName: 'dicon-art birthday-icon', label: '生日快乐！', birthday: true, hidden: true },
 ];
 
 export const workflowColumns = [
@@ -40,6 +47,6 @@ export const workflowColumns = [
 export const workDimensions = [
   { number: 'dim_01', title: '内容创作', description: '在小红书记录 AI × 生活的真实实践——教程、踩坑、和 Agent 搭档的日常。', links: [['📕', 'https://www.xiaohongshu.com/discovery/item/69e75262000000001a022273?source=webshare&xhsshare=pc_web&xsec_token=AB0O_ZUaCAcJA2Uvx3papyfb1vOAt4IJD1m48JaI5bJVc=&xsec_source=pc_share', '内部视角：AI 公司招聘需要的作品集'], ['🎨', 'https://www.xiaohongshu.com/discovery/item/6a2bee1f000000001c026acc?source=webshare&xhsshare=pc_web&xsec_token=ABrpjwOlAzDvtDcGWXowbbUiOr_Is_uP8Wepx-rtbmrE0=&xsec_source=pc_share', '用小黑 skill 定制自己的 IP 配图'], ['→', 'https://www.xiaohongshu.com/user/profile/55c6c7695894460904f87b47?m_source=pinpai', '更多内容：小红书 @Esther不二']] },
   { number: 'dim_02', title: '设计系统skill', description: '一套为Esther不二的自媒体IP生成内容设计的 Design Skill——从配色、字体、组件到排版规范，让 AI 直接输出符合我审美的html。', links: [['✨', 'tutorials/esther-design-system/', 'Design Skill 介绍'], ['💻', 'https://github.com/esthersjw/esther-design-system', 'GitHub Repo']] },
-  { number: 'dim_03', title: 'AI 实践', description: '用 AI 赋能自己的生活——从零搭建个人系统、写教程、做工具，全程和 Agent 搭档完成。', links: [['📊', 'tutorials/personal-dashboard/', '个人仪表盘：AI 人生管理系统'], ['🔧', 'tutorials/Build-Your-Own-Tool/', 'Build Your Own Tool 教程'], ['🧠', 'tutorials/09-%E5%BF%83%E7%90%86%E5%AD%A6%E4%B9%A6%E5%BA%93%E7%9F%A5%E8%AF%86%E7%BD%91%E7%BB%9C.html', '不二的书架']] },
+  { number: 'dim_03', title: 'AI 实践', description: '用 AI 赋能自己的生活——从零搭建个人系统、写教程、做工具，全程和 Agent 搭档完成。', links: [['📊', 'tutorials/personal-dashboard/', '个人仪表盘：AI 人生管理系统', { hidden: true }], ['🔧', 'tutorials/Build-Your-Own-Tool/', 'Build Your Own Tool 教程'], ['🧠', 'tutorials/09-%E5%BF%83%E7%90%86%E5%AD%A6%E4%B9%A6%E5%BA%93%E7%9F%A5%E8%AF%86%E7%BD%91%E7%BB%9C.html', '不二的书架']] },
   { number: 'dim_04', title: '品牌运营', empty: '更多作品整理中 →' },
 ];

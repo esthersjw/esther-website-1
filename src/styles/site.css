@@ -1501,3 +1501,87 @@ body {
   .wp-star, .click-star { animation: none; }
   .os-window { animation: none; }
 }
+
+/* 小红书笔记文件夹窗口 */
+.os-window.xhs-window { width: min(720px, 94vw); }
+.os-body.win-xhs {
+  background: var(--cream);
+  padding: 40px 20px 22px;
+  max-height: min(68vh, 620px);
+}
+.xhs-head { margin: 0 4px 16px; }
+.xhs-head-title {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--blue-deep);
+}
+.xhs-head-sub {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+.xhs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 18px 14px;
+}
+.xhs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 6px;
+  margin: -6px;
+  transition: background 0.15s;
+}
+.xhs-card:hover { background: rgba(43,127,216,0.07); }
+.xhs-cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--cream-dark);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.xhs-cover img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s var(--ease-out);
+}
+.xhs-card:hover .xhs-cover img { transform: scale(1.04); }
+.xhs-play {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 9px;
+  display: flex; align-items: center; justify-content: center;
+  padding-left: 2px;
+}
+.xhs-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.xhs-meta {
+  font-family: 'Fira Code', monospace;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+@media (max-width: 768px) {
+  .xhs-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; }
+}
+.folder-icon-art.file.has-image { padding: 0; overflow: hidden; border: none; }
+.folder-icon-art.file.has-image::after { content: none; }
+.folder-icon-art.file.has-image img { width: 100%; height: 100%; object-fit: cover; }
