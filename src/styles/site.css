@@ -1503,11 +1503,13 @@ body {
 }
 
 /* 小红书笔记文件夹窗口 */
-.os-window.xhs-window { width: min(720px, 94vw); }
+.os-window.xhs-window { width: min(720px, 94vw); height: min(68vh, 620px); }
 .os-body.win-xhs {
   background: var(--cream);
   padding: 40px 20px 22px;
-  max-height: min(68vh, 620px);
+  height: 100%;
+  max-height: none;
+  box-sizing: border-box;
 }
 .xhs-head { margin: 0 4px 16px; }
 .xhs-head-title {
