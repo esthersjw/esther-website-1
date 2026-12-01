@@ -138,7 +138,7 @@ export function initializeSite() {
     { type: 'cmd', prompt: '$ ', text: 'cat about.md' },
     { type: 'output', prefix: '> ', text: '在AI时代认真生活的女生' },
     { type: 'output', prefix: '  ', text: 'INTJ / 跟Agent搭档的第1年' },
-    { type: 'output', prefix: '  ', text: '南大/米理建筑 → AI ColaOS building' },
+    { type: 'output', prefix: '  ', text: '南大/米理建筑 → AI 整合营销 → Agent GTM → OPC building' },
     { type: 'blank' },
     { type: 'cmd', prompt: '$ ', text: 'echo "1 person + AI = 1 team"' },
     { type: 'gold', prefix: '> ', text: '1 person + AI = 1 team' },
@@ -338,6 +338,13 @@ export function initializeSite() {
     });
   }
 
+  // 窗口不超出桌面右边（小屏幕上层叠偏移容易溢出）
+  function clampIntoView(win) {
+    var surfW = surface.offsetWidth || window.innerWidth;
+    var maxLeft = Math.max(8, surfW - win.offsetWidth - 8);
+    if (win.offsetLeft > maxLeft) win.style.left = maxLeft + 'px';
+  }
+
   function templateWindow(tpl) {
     return tpl.content ? tpl.content.firstElementChild : tpl.firstElementChild;
   }
@@ -419,6 +426,7 @@ export function initializeSite() {
 
     addResize(win);
     surface.appendChild(win);
+    clampIntoView(win);
   }
 
   function openIframeWindow(url, title) {
@@ -494,8 +502,11 @@ export function initializeSite() {
 
     addResize(win);
     surface.appendChild(win);
+    clampIntoView(win);
   }
 
+  var lastTouchOpen = 0;
+  var lastPointerType = 'mouse';
   // Make icons draggable + clickable (macOS style)
   surface.querySelectorAll('.dicon').forEach(function(icon) {
     var wasDragged = false;
@@ -520,41 +531,62 @@ export function initializeSite() {
         icon.style.left = (origX + dx) + 'px';
         icon.style.top = (origY + dy) + 'px';
       }
+      var isTouch = e.pointerType !== 'mouse';
       function onUp() {
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerup', onUp);
+        // 触屏：轻点一下就打开（鼠标仍保持 macOS 式双击）
+        if (isTouch && !wasDragged) {
+          lastTouchOpen = Date.now();
+          openDesktopIcon(icon);
+        }
       }
       document.addEventListener('pointermove', onMove);
       document.addEventListener('pointerup', onUp);
     });
     icon.addEventListener('dblclick', function() {
-      if (icon.dataset.href) {
-        openIframeWindow(icon.dataset.href, icon.querySelector('.dicon-label').textContent);
-      } else if (icon.dataset.win) {
-        openWindow(icon.dataset.win);
-      }
+      if (Date.now() - lastTouchOpen < 800) return;
+      openDesktopIcon(icon);
     });
   });
+
+  function openDesktopIcon(icon) {
+    if (icon.dataset.href) {
+      openIframeWindow(icon.dataset.href, icon.querySelector('.dicon-label').textContent);
+    } else if (icon.dataset.win) {
+      openWindow(icon.dataset.win);
+    }
+  }
 
   surface.addEventListener('click', function(e) {
     var closeAction = e.target.closest('[data-close-window]');
     if (closeAction) closeAction.closest('.os-window').remove();
   });
 
-  // Folder icon dblclick → open iframe window on desktop
-  surface.addEventListener('dblclick', function(e) {
+  // Folder icon dblclick (mouse) / tap (touch) → open window on desktop
+  function openFolderIcon(target) {
     // Handle data-win (open template window)
-    var fiWin = e.target.closest('.folder-icon[data-win]');
+    var fiWin = target.closest('.folder-icon[data-win]');
     if (fiWin) {
       openWindow(fiWin.dataset.win);
       return;
     }
-    var fi = e.target.closest('.folder-icon[data-href]');
+    var fi = target.closest('.folder-icon[data-href]');
     if (!fi) return;
     var url = fi.dataset.href;
     var label = fi.querySelector('.folder-icon-label').textContent;
     openIframeWindow(url, label);
+  }
+  surface.addEventListener('dblclick', function(e) {
+    if (Date.now() - lastTouchOpen < 800) return;
+    openFolderIcon(e.target);
   });
+  surface.addEventListener('click', function(e) {
+    if (lastPointerType === 'mouse' || !e.target.closest('.folder-icon')) return;
+    lastTouchOpen = Date.now();
+    openFolderIcon(e.target);
+  });
+  surface.addEventListener('pointerdown', function(e) { lastPointerType = e.pointerType; }, true);
 
   /* ============================================
      STAR WALLPAPER MOUSE INTERACTION

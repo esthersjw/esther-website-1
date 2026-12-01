@@ -508,6 +508,7 @@ body {
 .os-window {
   position: absolute;
   width: min(520px, 88vw);
+  max-width: calc(100vw - 16px);
   background: var(--cream);
   border: 1px solid rgba(0,0,0,0.12);
   border-radius: 10px;

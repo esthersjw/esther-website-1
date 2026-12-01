@@ -210,7 +210,7 @@ function HomeTab() {
         <div className="desktop-menubar"><span className="mb-logo">esther OS</span><span className="mb-item">About</span><span className="mb-item">Values</span><span className="mb-item">Now</span><span className="mb-clock" id="mbClock">--:--</span></div>
         <div className="desktop-surface" id="desktopSurface">
           {wallpaperStars.map((style, index) => <span key={index} className="wp-star" style={style}>✦</span>)}
-          <div className="desktop-sticker" id="buerSticker"><img src="esther-sticker.png" alt="不二" /></div>
+          <div className="desktop-sticker" id="buerSticker"><img src="esther-sticker.webp" alt="不二" /></div>
           <div className="desktop-icons">{desktopIcons.filter((icon) => !icon.hidden && !icon.archived).map((icon) => <DesktopIcon key={icon.label} icon={icon} />)}</div>
           <WindowTemplates />
         </div>
@@ -245,7 +245,7 @@ function WorksTab() {
       <div className="works-page">
         <div className="workflow-screen">
           <h1 className="workflow-headline">1 Person + AI = 1 Team</h1>
-          <p className="workflow-subtitle">ESTHER不二 · INTJ · 南大建筑 → 米兰理工 → AI · ColaOS</p>
+          <p className="workflow-subtitle"><span style={{ whiteSpace: 'nowrap' }}>ESTHER不二</span> · <span style={{ whiteSpace: 'nowrap' }}>INTJ</span> · {['南大/米理建筑', 'AI 整合营销', 'Agent GTM', 'OPC building'].map((part, i) => <span key={part}>{i > 0 && ' → '}<span style={{ whiteSpace: 'nowrap' }}>{part}</span></span>)}</p>
           <div className="workflow-columns">
             {workflowColumns.map((column) => <div className="workflow-col" key={column.title}><div className="workflow-col-title">{column.title}</div><div className="workflow-col-line"></div>{column.items.map(([label, description]) => <div className="workflow-item" key={label}><span className="workflow-item-label">{label}</span><span className="workflow-item-desc">{description}</span></div>)}</div>)}
           </div>
