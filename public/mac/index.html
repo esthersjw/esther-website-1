@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="苹果镇新手村：一款像素小游戏，帮 Windows 用户在 Mac 上上手键盘、触控板和常用快捷键。">
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>html,body{margin:0;padding:0}</style>
+<title>苹果镇新手村 · Mac 入门像素小游戏</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+/* VOICE occasion: a gentle pixel game for beginners; calm pace, plain words
+   IDEA a platinum Macintosh window running a tiny pixel village; each level a different mini-game
+   PICTURE the Windows and Mac keyboard rows side by side; a mole field for the mini-game
+   COLOUR platinum window, black ink, classic apple stripes; Windows keys in pale blue, Mac keys in white
+   TYPE Silkscreen for numbers, PingFang SC for Chinese
+   LAYOUT one screen: HUD row, NPC column + main panel, live modifier keys at the bottom */
+:root{color-scheme:light;--bg:#cdc6b5;--win:#f1ede3;--panel:#fffdf7;--ink:#1b1b1f;--mute:#5b574e;--g:#4fa83a;--y:#fdb827;--o:#f5821f;--r:#e03a3e;--p:#963d97;--b:#009ddc;--soft:#e4ded0;--wk:#dbe7f3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);background-image:radial-gradient(#b9b19e 1px,transparent 1px);background-size:8px 8px;color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+.wrap{flex:1;min-height:0;display:flex;padding-block:clamp(8px,2vh,20px);padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.win{width:100%;max-width:1120px;max-height:900px;height:100%;margin:auto;display:flex;flex-direction:column;background:var(--win);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.tbar{flex:none;display:flex;align-items:center;gap:10px;height:34px;padding:6px 10px;border-bottom:3px solid var(--ink);background:repeating-linear-gradient(var(--win) 0 3px,var(--ink) 3px 5px);background-clip:content-box}
+.tbar .box{width:18px;height:18px;border:3px solid var(--ink);background:var(--win);flex:none}
+.tbar .ttl{margin:0 auto;background:var(--win);padding:0 12px;font:700 15px/22px "PingFang SC",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar .tools{display:flex;gap:8px;background:var(--win);padding-left:8px;align-items:center}
+.tbar button{white-space:nowrap;font:700 12px "PingFang SC",sans-serif;background:var(--win);border:2px solid var(--ink);padding:0 6px;height:22px;cursor:pointer;color:var(--ink)}
+.tot{font:700 13px Silkscreen,sans-serif;white-space:nowrap}
+#screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,2vh,20px) clamp(12px,2.4vw,24px);overflow:hidden}
+#screen>*{flex:none}
+.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.btn{font:700 16px "PingFang SC",system-ui,sans-serif;background:var(--panel);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:9px 18px;cursor:pointer;min-height:44px}
+.btn:hover{background:#fff6d8}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px dashed var(--b);outline-offset:3px}
+.btn.go{background:var(--y)}
+.btn.ghost{box-shadow:none;border-width:2px;font-size:14px;padding:5px 12px;min-height:34px;background:transparent}
+.btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.warn{background:var(--r);color:#fff;padding:6px 14px;border-bottom:3px solid var(--ink);font-weight:700;font-size:14px;flex:none}
+.chip{display:inline-flex;align-items:baseline;gap:3px;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:0 5px;margin:1px 2px;font-weight:800;line-height:1.35;white-space:nowrap;font-size:.95em}
+.chip em{font-style:normal;font-size:.76em;font-weight:600}
+.chip.w{background:var(--wk)}
+/* title */
+.title-scene{flex:1 1 auto!important;min-height:100px;border:3px solid var(--ink);position:relative;overflow:hidden;background:#9edcf5}
+.title-scene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(14px,3vw,30px);align-items:center;margin-top:clamp(10px,2vh,18px)}
+.logo{font:800 clamp(28px,min(5vw,6vh),46px)/1.08 "PingFang SC",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.logo small{display:block;font:700 14px Silkscreen,sans-serif;letter-spacing:0;color:var(--mute);margin-bottom:6px}
+.stripe{display:flex;height:8px;margin:8px 0 10px;max-width:260px}
+.stripe i{flex:1}
+.story{margin:0 0 12px;max-width:60ch;font-size:15px}
+.how{background:var(--panel);border:3px solid var(--ink);padding:12px 16px;font-size:14px}
+.how ul{margin:4px 0 0;padding-left:1.2em}
+/* map */
+.maphead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.maphead h2{margin:0;font-size:clamp(22px,3.2vw,30px);letter-spacing:-.02em;line-height:1.1}
+.maphead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.map{flex:1 1 auto!important;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;background:linear-gradient(#8fd17a,#6fbf58);border:3px solid var(--ink);padding:14px}
+.house{background:var(--panel);border:3px solid var(--ink);padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;gap:2px;position:relative;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.house:hover:not(:disabled){transform:translateY(-2px)}
+.house:disabled{cursor:not-allowed;background:#e2ddd0}
+.house:disabled .hs{filter:grayscale(1) opacity(.55)}
+.house .num{font:700 11px Silkscreen,sans-serif;color:var(--mute)}
+.house b{font-size:16px;line-height:1.25}
+.house .who{font-size:13px;color:var(--mute)}
+.house .st{display:flex;gap:2px}
+.house .hs{display:flex;align-items:flex-end;gap:4px;height:50px;margin-bottom:auto}
+.house .lock{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;background:var(--ink);color:#fff;padding:1px 6px}
+.house .here{position:absolute;top:-14px;right:10px}
+.house.boss{background:#2a2730;color:#fff}
+.house.boss .who,.house.boss .num{color:#cfc8d8}
+.house.boss:disabled{background:#4a4650}
+/* level */
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.hud h2{margin:0;font-size:clamp(18px,2.4vw,24px);letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.hud .sp{flex:1}
+.parts{display:flex;gap:6px;flex-wrap:wrap}
+.parts span{border:2px solid var(--ink);padding:2px 10px;font-size:13px;font-weight:700;background:var(--panel);white-space:nowrap}
+.parts span.d{background:var(--g);color:#fff}
+.parts span.c{background:var(--y)}
+.stage{flex:1 1 auto!important;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.npcbox{display:flex;flex-direction:column;align-items:center}
+.npcbox .nn{font-size:13px;font-weight:700}
+.bubble{background:var(--panel);border:3px solid var(--ink);padding:10px 12px;font-size:16px;position:relative;line-height:1.6}
+.bubble::before{content:"";position:absolute;top:-14px;left:50%;border:7px solid transparent;border-bottom:7px solid var(--ink)}
+.bubble .hint{display:block;margin-top:6px}
+.side .btns{margin-top:auto}
+.main{background:var(--soft);border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding:clamp(10px,2vh,20px);position:relative;overflow:hidden;min-height:0}
+.main.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bar{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.mods{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:700}
+.mods span{border:2px solid var(--ink);background:#fff;text-align:center;font-weight:800;font-size:16px;line-height:1.15;padding:3px 8px;box-shadow:2px 2px 0 var(--ink);color:var(--ink);min-width:70px}
+.mods span em{display:block;font-style:normal;font-size:11px;font-weight:600}
+.mods span.on{background:var(--y)}
+.hint{font-size:13px;color:var(--mute)}
+/* keyboard compare */
+.kbwrap{width:100%;max-width:780px;display:grid;gap:clamp(8px,1.6vh,14px)}
+.kbrow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center}
+.kbrow .os{font-weight:800;font-size:14px;text-align:right;line-height:1.2}
+.kbrow .os small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.keys{display:flex;gap:6px;background:#bdb6a6;border:3px solid var(--ink);padding:8px}
+.key{flex:1 1 0;height:clamp(52px,8.5vh,70px);background:#fff;border:3px solid var(--ink);box-shadow:inset -3px -5px 0 #d8d1c0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,1.8vw,20px);line-height:1.1;text-align:center;transition:transform .15s,background .15s;padding:0 2px}
+.key em{font-style:normal;font-size:clamp(10px,1.1vw,12px);font-weight:600;margin-top:2px}
+.key.space{flex:3.2 1 0}
+.key.w{background:var(--wk)}
+.key.dim{opacity:.35}
+.key.lit{background:var(--y);transform:translateY(-4px)}
+.key.on{background:#9be38a}
+.key.pair{outline:4px solid var(--r);outline-offset:2px}
+.task{background:var(--panel);border:3px solid var(--ink);padding:10px 16px;font-weight:700;font-size:17px;text-align:center;max-width:780px;width:100%}
+.task.ok{background:#e3f4dc;border-color:var(--g)}
+.compare{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:18px}
+.compare .arrow{font:700 22px Silkscreen,sans-serif}
+.bigcap{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;height:72px;border:3px solid var(--ink);background:#fff;box-shadow:inset -3px -5px 0 #d8d1c0,3px 3px 0 var(--ink);font-size:26px;font-weight:800;line-height:1.05;padding:0 10px}
+.bigcap em{font-style:normal;font-size:13px;font-weight:600}
+.bigcap.w{background:var(--wk)}
+/* matching */
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,40px);width:100%;max-width:720px}
+.col h4{margin:0 0 6px;font-size:14px;text-align:center}
+.col{display:flex;flex-direction:column;gap:clamp(5px,1vh,9px)}
+.card{font:800 17px "PingFang SC",system-ui,sans-serif;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 10px;min-height:clamp(40px,6.4vh,52px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);line-height:1.15}
+.card em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
+.card.w{background:var(--wk)}
+.card.sel{background:var(--y);transform:translateX(4px)}
+.card.done{background:#cfeec3;box-shadow:none;cursor:default;opacity:.8}
+.card.bad{background:#f8c9c5}
+/* moles */
+.field{width:100%;max-width:720px;flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;background:linear-gradient(#8fd17a,#5fb44a);border:3px solid var(--ink);padding:14px 12px 10px;position:relative}
+.hole{position:relative;height:clamp(120px,26vh,200px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.burrow{position:relative;flex:1;width:100%;overflow:hidden}
+.hole .pit{margin-top:-17px;width:100%;height:34px;background:#3d2a1c;border:3px solid var(--ink);border-radius:50%/60%;position:relative;z-index:2}
+.hole .lab{margin-top:6px;background:#fff;border:2px solid var(--ink);padding:1px 6px;font-weight:800;font-size:14px;text-align:center;line-height:1.15;white-space:nowrap}
+.hole .lab em{display:block;font-style:normal;font-size:11px;font-weight:600}
+.mole{position:absolute;bottom:4px;left:50%;transform:translate(-50%,105%);transition:transform .25s;z-index:1;display:flex;flex-direction:column;align-items:center}
+.mole.up{transform:translate(-50%,0)}
+.mole .sign{background:var(--panel);border:3px solid var(--ink);padding:3px 8px;font-weight:800;font-size:14px;white-space:nowrap;margin-bottom:-2px;text-align:center;line-height:1.25}
+.mole .sign em{display:block;font-style:normal;font-size:11px;color:var(--mute);font-weight:600}
+.mole.hit img{transform:scaleY(.45);transform-origin:bottom}
+.hammer{position:absolute;top:0;left:50%;font-size:0;transform:translateX(-10%) rotate(-30deg);transform-origin:bottom left;transition:transform .12s;z-index:3}
+.hammer.down{transform:translateX(-10%) rotate(20deg)}
+.score{font:700 16px Silkscreen,sans-serif}
+.pop{position:absolute;font:700 18px Silkscreen,sans-serif;color:#fff;text-shadow:2px 2px 0 #000;animation:rise .8s forwards;pointer-events:none;z-index:4}
+@keyframes rise{to{opacity:0;transform:translateY(-36px)}}
+/* result */
+.result{flex:1 1 auto!important;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.rbig{background:var(--panel);border:3px solid var(--ink);padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.rbig h2{margin:0;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.02em;line-height:1.1}
+.item{background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--p);padding:18px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.item .tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--ink);color:#fff;padding:2px 8px}
+.item h3{margin:0;font-size:22px}
+.item .ct{font:700 12px Silkscreen,sans-serif;color:var(--p)}
+.item p{margin:0}
+.recap span{white-space:nowrap}
+.recap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:14px;margin-top:4px}
+
+/* level 2 */
+.pads2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;width:100%;max-width:760px}
+.memo{background:#fff8c8;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 14px;min-height:clamp(84px,15vh,120px);position:relative}
+.memo h5{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.memo .txt{font-size:clamp(18px,2.2vw,22px);font-weight:700;min-height:1.5em}
+.memo .txt.sel{background:#7fc4ff}
+.memo .stamp{position:absolute;right:10px;bottom:8px;border:3px solid var(--r);color:var(--r);font-weight:800;padding:0 8px;transform:rotate(-8deg);font-size:15px}
+.clip{font-size:14px;font-weight:700;background:#fff;border:2px dashed var(--ink);padding:4px 12px;max-width:760px;width:100%;text-align:center}
+.rule{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:800;font-size:17px}
+.rule .side2{background:#fff;border:3px solid var(--ink);padding:6px 12px;text-align:center;line-height:1.3}
+.rule .side2.w{background:var(--wk)}
+.rule .side2 small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rule .side2.q{color:var(--mute)}
+.shop{width:100%;max-width:760px;flex:1;min-height:0;position:relative;border:3px solid var(--ink);background:linear-gradient(#ffe3b0 0 62%,#c98b4f 62% 64%,#a8703a 64%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.shop .sign2{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--r);color:#fff;font-weight:800;border:3px solid var(--ink);padding:2px 14px;white-space:nowrap}
+.cust{position:absolute;bottom:34%;left:50%;transform:translateX(160%);transition:transform .5s;display:flex;flex-direction:column;align-items:center}
+.cust.in{transform:translateX(-50%)}
+.cust.out{transform:translateX(-260%)}
+.cust .say2{background:#fff;border:3px solid var(--ink);padding:6px 12px;font-weight:800;font-size:16px;text-align:center;margin-bottom:8px;white-space:nowrap;line-height:1.35}
+.cust .say2 small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.patience{position:absolute;left:12px;top:12px;width:120px;height:12px;border:2px solid var(--ink);background:#fff}
+.patience i{display:block;height:100%;background:var(--g)}
+.coins{position:absolute;right:12px;top:10px;font:700 16px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 8px}
+.counter{width:100%;height:34%;background:#7a5230;border-top:4px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:14px}
+.dish{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:50%;padding:4px 14px;font-weight:800;animation:slide .4s}
+@keyframes slide{from{transform:translateY(20px);opacity:0}}
+.calls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:680px}
+.calls .card{min-height:clamp(64px,11vh,90px);flex-direction:column;font-size:18px}
+.phone{font-weight:800;font-size:18px;text-align:center;max-width:680px;line-height:1.5}
+.phone small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+
+/* level 3 */
+.menubar{width:100%;max-width:760px;display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.9);border:3px solid var(--ink);padding:6px 14px;font-size:15px;white-space:nowrap;overflow:hidden}
+.menubar .sp2{flex:1}
+.menubar .ime{border:2px solid var(--ink);background:var(--y);font-weight:800;padding:0 8px;cursor:pointer;min-width:34px;text-align:center;animation:blink 1.2s 3}
+@keyframes blink{50%{background:#fff}}
+.typebox{width:100%;max-width:560px;height:52px;font:600 22px "PingFang SC",sans-serif;border:3px solid var(--ink);padding:0 14px;background:#fff;color:var(--ink);box-shadow:inset 3px 3px 0 #ddd6c6}
+.typebox:focus{outline:3px solid var(--b);outline-offset:2px}
+.post{width:100%;max-width:760px;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;background:#f6e7c8;border:3px solid var(--ink);padding:12px}
+.belt{display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:center}
+.env{position:relative;background:#fff;border:3px solid var(--ink);padding:10px 14px 8px;font-weight:800;font-size:clamp(17px,2vw,22px);min-width:96px;text-align:center;background-image:linear-gradient(160deg,transparent 46%,#d8d1c0 47% 50%,transparent 51%),linear-gradient(20deg,transparent 46%,#d8d1c0 47% 50%,transparent 51%);transition:transform .3s,opacity .3s}
+.env .tag2{position:absolute;top:-10px;left:-8px;background:var(--ink);color:#fff;font-size:11px;padding:0 5px}
+.env.wait{opacity:.45}
+.env.cur{transform:scale(1.15);background-color:var(--y);z-index:1}
+.env.gone{opacity:.15;transform:translateX(30px) scale(.8)}
+.mailbox{background:#2f8f3a;border:3px solid var(--ink);color:#fff;text-align:center;padding:14px 6px;font-weight:800;border-radius:40px 40px 0 0}
+.mailbox b{display:block;font:700 15px Silkscreen,sans-serif;margin-top:4px}
+
+/* level 4 */
+.editor,.letter .line{font:600 clamp(20px,2.4vw,26px)/1.5 "PingFang SC",ui-monospace,monospace;background:#fff;border:3px solid var(--ink);padding:8px 14px;width:100%;max-width:620px;min-height:56px;white-space:pre}
+.caret{display:inline-block;width:3px;height:1.1em;background:var(--b);vertical-align:-.15em;margin:0 -1px;animation:cb 1s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
+mark{background:#ffc9c4;color:var(--r);text-decoration:line-through;text-decoration-thickness:3px}
+.letter{width:100%;max-width:680px;background:#fffbea;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.letter h5{margin:0;font-size:14px;color:var(--mute)}
+.letter .line{border:0;border-bottom:2px dashed #d8d1c0;padding:2px 6px;min-height:0;max-width:none;font-size:clamp(17px,2vw,21px);background:transparent;opacity:.5}
+.letter .line.cur{opacity:1;background:#fff;outline:3px solid var(--y)}
+.letter .line.fixed{opacity:1;color:var(--g)}
+.letter .line.fixed::after{content:" ✔"}
+
+/* level 5 */
+.track{font:600 clamp(19px,2.2vw,24px)/1.6 ui-monospace,"SF Mono",Menlo,"PingFang SC",monospace;background:#fff;border:3px solid var(--ink);padding:8px 14px;width:100%;max-width:640px;white-space:pre}
+.track.big{background:repeating-linear-gradient(#fff 0 2.2em,#eef7e8 2.2em 4.4em)}
+.tline{min-height:1.6em;position:relative}
+.caret.horse{width:4px;background:var(--p)}
+.flag{display:inline-block;width:0;height:0;position:relative}
+.flag::before{content:"";position:absolute;left:-2px;top:-.35em;width:3px;height:1.35em;background:var(--ink)}
+.flag::after{content:"";position:absolute;left:1px;top:-.35em;border-left:14px solid var(--r);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.selx{background:#7fc4ff}
+.raceinfo{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:15px;font-weight:600}
+.raceinfo b{font:700 16px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 6px}
+
+/* level 6 */
+.plot{width:100%;max-width:520px;height:clamp(170px,32vh,260px);background:linear-gradient(#bfe8f8 0 55%,#6fbf58 55%);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none}
+.pot{cursor:pointer;position:relative;transition:transform .15s}
+.zoomable{transition:transform .2s}
+.zbar2{position:absolute;right:10px;top:8px;font:700 15px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 6px}
+.ctx2{position:absolute;left:58%;top:18%;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:14px;padding:3px 0;min-width:110px;text-align:left}
+.ctx2 div{padding:1px 12px}
+.ctx2 div:first-child{background:var(--b);color:#fff}
+.soil{width:min(100%,380px);height:clamp(150px,30vh,230px);overflow-y:auto;border:3px solid var(--ink);background:#7a5230;overscroll-behavior:contain}
+.soilin{height:900px;position:relative;background:repeating-linear-gradient(#7a5230 0 22px,#6b4626 22px 26px)}
+.tip3{position:absolute;left:0;right:0;top:14px;color:#fff;font-weight:700;text-align:center}
+.can{position:absolute;bottom:0;left:0;right:0;height:120px;background:#6fbf58;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.nat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;font-weight:700}
+.pad2,.page2{width:110px;height:80px;border:3px solid var(--ink);background:#e9e4d8;position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
+.pad2 i{width:16px;height:20px;background:#f6c79e;border:2px solid var(--ink);animation:up 1.4s infinite}
+.pad2 b,.page2 b{position:absolute;right:6px;top:4px;color:var(--r);font-size:22px}
+.page2{background:#fff;overflow:hidden}
+.page2 .pg{width:60px;height:120px;background:repeating-linear-gradient(#ccc 0 4px,transparent 4px 12px);animation:up 1.4s infinite}
+@keyframes up{from{transform:translateY(14px)}to{transform:translateY(-14px)}}
+.nat .eq{font:700 22px Silkscreen,sans-serif}
+.garden{width:100%;max-width:720px;flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:linear-gradient(#bfe8f8 0 45%,#6fbf58 45%);border:3px solid var(--ink);padding:10px;align-items:end;touch-action:none}
+.garden .pot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;padding:6px 2px;border:3px dashed transparent;opacity:.6}
+.garden .pot.on{border-color:var(--y);background:rgba(255,255,255,.35);opacity:1}
+.garden .pot.happy{transform:translateY(-6px)}
+.ask{background:#fff;border:3px solid var(--ink);padding:3px 8px;font-weight:800;font-size:15px;text-align:center;line-height:1.3;margin-bottom:auto;white-space:nowrap}
+.ask small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+
+/* level 7 */
+.dance{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center;width:100%;max-width:720px}
+.gfig{width:100%;height:auto;max-height:30vh}
+.mv-up{animation:gup 1.6s infinite}
+.mv-lr{animation:glr 1.6s infinite}
+.mv-edge{animation:gedge 1.6s infinite}
+@keyframes gup{0%,20%{transform:translateY(20px)}80%,100%{transform:translateY(-24px)}}
+@keyframes glr{0%,100%{transform:translateX(0)}30%{transform:translateX(-30px)}70%{transform:translateX(30px)}}
+@keyframes gedge{0%,20%{transform:translateX(0)}80%,100%{transform:translateX(-60px)}}
+.dtext h3{margin:4px 0;font-size:clamp(22px,2.8vw,28px);letter-spacing:-.01em}
+.dtext p{margin:4px 0}
+.dtext .fn2{font-size:20px;font-weight:800;color:var(--p)}
+.num2{font:700 13px Silkscreen,sans-serif;color:var(--mute)}
+.memory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:760px}
+.mcard{height:clamp(96px,19vh,140px);border:3px solid var(--ink);background:var(--p);cursor:pointer;padding:4px;position:relative;box-shadow:3px 3px 0 var(--ink);font:inherit;color:var(--ink)}
+.mcard .back{font:700 32px Silkscreen,sans-serif;color:#fff}
+.mcard .face{display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px}
+.mcard .face svg{width:100%;height:auto;max-height:70%}
+.mcard .face small{font-size:12px;font-weight:700;line-height:1.2}
+.mcard .face b{font-size:18px}
+.mcard.up{background:#fff}
+.mcard.up .back{display:none}
+.mcard.up .face{display:flex}
+.mcard.got{background:#cfeec3;box-shadow:none;cursor:default}
+
+/* keycap builder */
+.kb2{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px);width:100%;max-width:760px}
+.tray{display:flex;align-items:center;gap:8px;min-height:52px;font:700 20px Silkscreen,sans-serif;flex-wrap:wrap;justify-content:center}
+.slot{min-width:70px;height:50px;border:3px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.6);font:800 20px "PingFang SC",sans-serif;line-height:1.1;padding:0 8px}
+.slot.f{border-style:solid;background:var(--y)}
+.slot em,.kcap em{font-style:normal;font-size:11px;font-weight:600}
+.kb2keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#3a3d4a;padding:10px;border:3px solid var(--ink)}
+.kcap{min-width:62px;height:clamp(46px,7.5vh,56px);background:#fff;border:2px solid var(--ink);box-shadow:0 4px 0 #8f8878;font:800 18px "PingFang SC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--ink);padding:0 8px}
+.kcap:hover{background:#fff6d8}
+.kcap.on{background:var(--y);transform:translateY(3px);box-shadow:0 1px 0 #8f8878}
+.kb2.bad .tray{animation:shake .3s}
+.kb2.bad .slot.f{background:#f8c9c5}
+.kb2.ok .slot.f{background:var(--g);color:#fff}
+
+/* level 3 street */
+.street{width:100%;max-width:780px;flex:1;min-height:0;border:3px solid var(--ink);background:linear-gradient(#bfe8f8 0 58%,#6fbf58 58% 74%,#8f8878 74%);position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.houses{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;padding:0 6px;position:absolute;left:0;right:0;bottom:26%}
+.hs3{display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .3s}
+.hs3 .door{background:#fff;border:2px solid var(--ink);font-weight:800;font-size:clamp(12px,1.5vw,16px);padding:1px 4px;white-space:nowrap;position:relative;line-height:1.3}
+.hs3 .door em{position:absolute;top:-10px;right:-8px;background:var(--ink);color:#fff;font-style:normal;font-size:10px;padding:0 3px}
+.hs3.cur .door{background:var(--y);transform:scale(1.15)}
+.hs3.done .door{background:#cfeec3}
+.hs3.done .door::after{content:" ✔";color:var(--g)}
+.hs3.wait{opacity:.55}
+.road{position:relative;height:26%}
+.postman{position:absolute;bottom:18%;transform:translateX(-50%);transition:left .9s steps(9);display:flex;flex-direction:column;align-items:center}
+.postman .bag{font:700 12px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 4px;margin-top:2px;white-space:nowrap}
+.flyletter{position:absolute;font-size:22px;z-index:3;pointer-events:none}
+.cards3{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pcard{width:150px;height:96px;background:#fffbea;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);position:relative;padding:8px;font-weight:800;font-size:16px}
+.pcard .stampbox{position:absolute;right:6px;top:6px;width:40px;height:44px;border:2px dashed var(--mute);display:flex;align-items:center;justify-content:center;font-size:26px}
+.pcard.cur{outline:3px solid var(--y);outline-offset:2px}
+.pcard.got .stampbox{border:3px solid var(--r);background:#fff;animation:slide .3s}
+.emoji{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px;width:min(100%,330px)}
+.emoji h6{grid-column:1/-1;margin:0;font-size:12px;color:var(--mute)}
+.emoji button{font-size:24px;background:transparent;border:2px solid transparent;cursor:pointer;padding:2px}
+.emoji button:hover{border-color:var(--b);background:#e6f4fb}
+
+/* level 4 weeds + trash */
+.bed .line{background:repeating-linear-gradient(90deg,#fff 0 18px,#f4efe2 18px 20px)}
+.bed mark{background:#bfe6a8;color:#2f6b1f;text-decoration:none;border-bottom:3px wavy #3f8f34}
+.bed .line.fixed::after{content:" 🌼"}
+.desk{width:100%;max-width:720px;flex:1;min-height:0;border:3px solid var(--ink);background:linear-gradient(135deg,#6fb5e0,#8fc9a8);position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 130px;grid-template-rows:repeat(2,minmax(0,1fr));padding:12px;gap:8px;overflow:hidden}
+.desk .mbar{position:absolute;top:0;left:0;right:0;height:22px;background:rgba(255,255,255,.85);border-bottom:2px solid var(--ink);font-size:12px;font-weight:700;padding:0 10px;display:flex;gap:14px;align-items:center}
+.file{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border:3px solid transparent;padding:4px;margin-top:16px;color:#fff;font-weight:700;font-size:14px;text-shadow:1px 1px 0 #000;background:transparent;font-family:inherit}
+.file .doc{width:44px;height:54px;background:#fff;border:3px solid var(--ink);position:relative;display:flex;align-items:flex-end;justify-content:center;font:700 10px Silkscreen,sans-serif;color:var(--ink);text-shadow:none;padding-bottom:3px}
+.file .doc::before{content:"";position:absolute;right:-3px;top:-3px;border-left:14px solid #d8d1c0;border-bottom:14px solid #d8d1c0;border-top:14px solid transparent;border-right:14px solid transparent;width:0;height:0;transform:scale(.5);transform-origin:top right}
+.file.sel{background:rgba(0,90,200,.35);border-color:#fff}
+.file.gone{visibility:hidden}
+.file .lbl{background:transparent;padding:0 4px}
+.file.sel .lbl{background:#1f6fd1}
+.trash{grid-column:4;grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#fff;font-weight:800;text-shadow:1px 1px 0 #000;padding-bottom:6px}
+.trash.bump{animation:shake .3s}
+.trash .cnt{font:700 14px Silkscreen,sans-serif;background:#fff;color:var(--ink);text-shadow:none;border:2px solid var(--ink);padding:0 6px}
+.flyfile{position:absolute;z-index:5;pointer-events:none}
+.boom{position:absolute;font:700 20px Silkscreen,sans-serif;color:#fff;text-shadow:2px 2px 0 #000;z-index:6;pointer-events:none;animation:rise .9s forwards}
+
+/* level 5 bug + paint */
+.track .flag::before{display:none}
+.track .flag{width:auto;height:auto;vertical-align:baseline}
+.track .flag::after{content:"🐞";border:0;position:static;display:inline-block;font-size:.8em;animation:wig .6s infinite alternate}
+@keyframes wig{to{transform:translateY(-3px) rotate(12deg)}}
+.want{outline:2px dashed var(--r);outline-offset:-1px}
+.pcol{color:var(--ink)}
+
+/* level 6 magnifier */
+.field6{width:100%;max-width:720px;flex:1;min-height:0;border:3px solid var(--ink);overflow-x:auto;overflow-y:hidden;background:linear-gradient(#bfe8f8 0 45%,#6fbf58 45%);overscroll-behavior:contain;touch-action:pan-x}
+.field6in{width:260%;height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;padding:10px}
+.pot6{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.pot6 .pn{font:700 12px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 6px}
+.sign6{background:var(--r);color:#fff;border:3px solid var(--ink);font-weight:800;padding:2px 8px;margin-bottom:auto;white-space:nowrap;animation:blink 1s infinite}
+.zwrap{position:relative;overflow:hidden;border:3px dashed transparent;padding:4px}
+.pot6.on .zwrap{border-color:var(--y);background:rgba(255,255,255,.35)}
+.zin{position:relative;transition:transform .12s;transform-origin:70% 53%}
+.bug6{position:absolute;left:69%;top:52%;width:4px;height:3px;background:#1b1b1f;border-radius:1px;cursor:pointer}
+.bug6::after{content:"";position:absolute;inset:-6px}
+.bug6.big{background:#e03a3e;box-shadow:0 0 0 .5px #1b1b1f}
+.zlab{font:700 12px Silkscreen,sans-serif;background:#fff;border:2px solid var(--ink);padding:0 6px}
+
+/* level 7 dance pad */
+.stage7{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;width:100%;max-width:760px;align-items:center;flex:1;min-height:0}
+.demo7{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:0}
+.demo7 .gfig{max-height:22vh}
+.demo7 h3{margin:0;font-size:clamp(19px,2.4vw,24px);line-height:1.2}
+.demo7 .fn2{margin:0}
+.dpad{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fsel{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;flex-wrap:wrap}
+.fbtn{font:800 18px "PingFang SC",sans-serif;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:2px 10px;cursor:pointer;color:var(--ink);line-height:1.1}
+.fbtn em{font-style:normal;font-size:11px;font-weight:600;margin-left:2px}
+.fbtn.on{background:var(--y)}
+.pad7{height:clamp(150px,30vh,240px);background:#e9e4d8;border:4px solid var(--ink);border-radius:10px;position:relative;touch-action:none;cursor:crosshair;overflow:hidden;user-select:none}
+.pad7 .ptip{position:absolute;inset:auto 0 8px;text-align:center;font-size:13px;color:var(--mute);font-weight:600;pointer-events:none}
+.pad7 .edgez{position:absolute;right:0;top:0;bottom:0;width:18%;background:repeating-linear-gradient(45deg,rgba(150,61,151,.12) 0 6px,transparent 6px 12px);pointer-events:none}
+.fing{position:absolute;width:20px;height:26px;margin:-13px 0 0 -10px;background:#f6c79e;border:3px solid var(--ink);pointer-events:none}
+.trail{position:absolute;height:4px;background:var(--r);transform-origin:0 50%;pointer-events:none;opacity:.6}
+.pad7.ok{background:#cfeec3}
+.pad7.bad{animation:shake .3s}
+
+/* boss */
+.arena{width:100%;max-width:760px;flex:1;min-height:0;position:relative;border:3px solid var(--ink);background:linear-gradient(#2a2730 0 30%,#3a3d6a 30% 66%,#5b574e 66%);display:flex;align-items:flex-end;justify-content:space-between;padding:12px clamp(16px,5vw,60px) 14px;overflow:hidden;touch-action:none}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.fighter .nm{color:#fff;font-weight:800;font-size:13px}
+.hpbar{display:flex;gap:2px;flex-wrap:wrap;max-width:200px;justify-content:center}
+.hpbar i{width:10px;height:14px;background:var(--r);border:2px solid var(--ink)}
+.hpbar i.off{background:#6b6670}
+.shout{position:absolute;top:10px;right:12px;left:auto;max-width:62%;background:#fff;border:3px solid var(--ink);padding:6px 12px;font-weight:800;font-size:clamp(16px,2vw,20px);line-height:1.35;z-index:2}
+.shout small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.phase{position:absolute;top:10px;left:12px;font:700 12px Silkscreen,sans-serif;color:#fff;background:rgba(0,0,0,.4);padding:2px 8px}
+.bossimg{transition:filter .2s}
+.bossimg.hit{animation:bhit .45s}
+@keyframes bhit{30%{transform:translateX(12px);filter:brightness(2.2)}60%{transform:translateX(-6px)}}
+.bossimg.laugh{animation:blaugh .5s 2}
+@keyframes blaugh{50%{transform:translateY(-8px)}}
+.proj{position:absolute;z-index:3;pointer-events:none;animation:fly .45s linear forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg)}}
+.bkb{width:100%;display:flex;justify-content:center}
+
+
+/* level 6 web detective */
+.detect{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;width:100%;max-width:800px;flex:1;min-height:0}
+.browser{border:3px solid var(--ink);background:#fff;display:flex;flex-direction:column;min-height:0;box-shadow:4px 4px 0 var(--ink)}
+.btool{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:3px solid var(--ink);background:#e4ded0}
+.btool i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#e03a3e;flex:none}
+.btool i:nth-child(2){background:#fdb827}.btool i:nth-child(3){background:#4fa83a}
+.url{flex:1;background:#fff;border:2px solid var(--ink);font-size:12px;padding:0 8px;margin-left:8px;white-space:nowrap;overflow:hidden}
+.bpage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;touch-action:pan-x pan-y}
+.bin{padding:12px 18px}
+.bin p{margin:8px 0;font-size:15px;color:#555}
+.np{margin:0;font-size:26px;border-bottom:3px double var(--ink);font-family:Georgia,"Songti SC",serif}
+.lead{font-weight:800;color:var(--ink)!important;font-size:17px!important}
+.adv{background:var(--y);border:2px solid var(--ink);padding:10px;text-align:center;font-weight:800;margin:10px 0}
+.poster{border:3px dashed var(--r);padding:10px;margin:14px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fffbea}
+.poster h3{margin:0;color:var(--r);font-size:20px}
+.photo{display:flex;flex-direction:column;align-items:center;border:3px solid var(--ink);background:#fff;padding:8px 14px;cursor:context-menu}
+.photo small{font-size:12px;font-weight:700}
+.zbox{width:230px;height:44px;overflow:hidden;border:3px dashed transparent;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7)}
+.zbox.on{border-color:var(--y);background:#fff}
+.zi2{transition:transform .12s;transform-origin:50% 50%}
+.tinytext{font-size:5px;color:#9a9486;white-space:nowrap;font-weight:700}
+.zbox.clear .tinytext{color:var(--ink)}
+.cmenu{position:absolute;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:14px;padding:3px 0;z-index:5;min-width:160px}
+.cmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.cmenu button:hover{background:var(--b);color:#fff}
+.notes{background:#fffbea;border:3px solid var(--ink);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.notes h5{margin:0;font-size:15px}
+.clue{border:2px dashed #b9b2a2;padding:5px 8px;font-size:13px;line-height:1.4;color:var(--mute)}
+.clue b{display:block;font-size:12px}
+.clue.cur{border:2px solid var(--y);background:#fff6d8;color:var(--ink)}
+.clue.got{border:2px solid var(--g);background:#e3f4dc;color:var(--ink)}
+.bin.wide{width:340%;height:100%;padding:0;position:relative;background:linear-gradient(#bfe8f8 0 42%,#8fd17a 42%);min-height:220px}
+.river{position:absolute;left:0;right:0;bottom:8%;height:14px;background:#7fc4ff;border-top:2px solid #4a90c8;border-bottom:2px solid #4a90c8}
+.lm{position:absolute;bottom:20%;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;transform:translateX(-50%)}
+.lm span{background:#fff;border:2px solid var(--ink);padding:0 4px;white-space:nowrap}
+.xx{color:var(--r);font:700 40px Silkscreen,sans-serif;line-height:1;text-shadow:2px 2px 0 var(--ink)}
+#chest{cursor:context-menu}
+@media(max-width:820px){.detect{grid-template-columns:minmax(0,1fr)}.notes{display:none}}
+
+
+/* level 7 desktop battle */
+.arena7{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;width:100%;max-width:820px;flex:1;min-height:0;align-items:stretch}
+.col7{display:flex;flex-direction:column;gap:8px;min-height:0;justify-content:center}
+.col7 .pad7{height:clamp(120px,24vh,200px)}
+.demo8{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:1.35}
+.demo8 .gfig{max-height:12vh}
+.demo8 b{display:block;font-size:16px}
+.boardq{grid-column:1/-1;background:#fff;border:3px solid var(--ink);padding:6px 10px;font-weight:800;font-size:17px}
+.boardq b{display:block;font:700 12px Silkscreen,sans-serif;color:var(--r)}
+#dk{min-height:0;display:flex}
+.mdesk{flex:1;position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:6px;background:linear-gradient(135deg,#6a5acd,#ff8fa8 60%,#fdb827);min-height:200px;box-shadow:4px 4px 0 var(--ink)}
+.mdesk.alarm{animation:shake .3s 3}
+.mmenu{position:absolute;top:0;left:0;right:0;height:20px;background:rgba(255,255,255,.85);font-size:11px;font-weight:700;display:flex;gap:10px;align-items:center;padding:0 8px;z-index:6}
+.mmenu b::before{content:"";display:inline-block;width:9px;height:10px;background:var(--ink);border-radius:50% 50% 45% 45%}
+.mmenu .sp2{flex:1}
+.mspaces{position:absolute;top:20px;left:0;bottom:0;width:200%;display:flex;transition:transform .5s ease-in-out}
+.mdesk.on2 .mspaces{transform:translateX(-50%)}
+.mspace{position:relative;width:50%;height:100%}
+.dicons{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;font-size:18px;text-align:center;color:#fff;text-shadow:1px 1px 0 #000}
+.dicons span{font-size:10px;font-weight:700;line-height:1.2}
+.mwin{position:absolute;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:left .45s,top .45s,transform .45s,opacity .45s;display:flex;flex-direction:column;overflow:hidden;z-index:1}
+.mbar2{height:16px;display:flex;gap:3px;align-items:center;padding:0 5px;border-bottom:2px solid var(--ink);flex:none}
+.mbar2 i{width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid var(--ink)}
+.mbar2 span{font-size:10px;font-weight:800;margin-left:4px;color:var(--ink)}
+.mbody{padding:5px 7px;font-size:11px;line-height:1.5}
+.word{background:#fff6a8;font-weight:800}
+.notes2{position:absolute;left:30%;top:6%;font-size:20px;color:#fff;animation:wig .6s infinite alternate}
+.mdesk.mc .mspace .mwin{left:var(--mx)!important;top:var(--my)!important;transform:scale(.72);transform-origin:top left;cursor:pointer;outline:3px solid transparent}
+.mdesk.mc .mspace .mwin:hover{outline-color:var(--y)}
+.mdesk.mc .mspaces{background:rgba(0,0,0,.35)}
+.mcbar{position:absolute;top:22px;left:50%;transform:translate(-50%,-60px);display:flex;gap:8px;transition:transform .4s;z-index:5}
+.mcbar span{background:rgba(255,255,255,.85);border:2px solid var(--ink);font-size:10px;font-weight:800;padding:1px 8px}
+.mcbar span.on{background:var(--y)}
+.mdesk.mc .mcbar{transform:translate(-50%,0)}
+.mdesk.spread .s1 .mwin[data-w="notes"]{left:-40%!important;top:-30%!important}
+.mdesk.spread .s1 .mwin[data-w="safari"]{left:96%!important;top:-40%!important}
+.mdesk.spread .s1 .mwin[data-w="finder"]{left:90%!important;top:92%!important}
+.mdesk.spread .s2 .mwin{left:96%!important;top:90%!important}
+.ncenter{position:absolute;top:24px;right:6px;width:44%;display:flex;flex-direction:column;gap:6px;transform:translateX(120%);transition:transform .4s;z-index:7}
+.ncard{background:rgba(255,255,255,.95);border:2px solid var(--ink);border-radius:8px;padding:5px 8px;font-size:11px;line-height:1.4}
+.ncard b{display:block}
+.mdesk.ncen .ncenter{transform:none}
+.dict{position:absolute;left:8%;top:52%;background:#fffbea;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 9px;font-size:12px;line-height:1.4;z-index:7;opacity:0;transform:scale(.6);transition:.25s}
+.mdesk.dict .dict{opacity:1;transform:none}
+.walker{position:absolute;bottom:34px;left:-70px;z-index:8;display:flex;flex-direction:column;align-items:center;animation:walk 2.6s linear forwards}
+.walker span{background:#fff;border:2px solid var(--ink);font-size:11px;font-weight:800;padding:0 5px;margin-bottom:2px}
+@keyframes walk{to{left:105%}}
+.mdock{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(255,255,255,.55);border:2px solid rgba(0,0,0,.4);border-radius:8px;padding:2px 6px;font-size:16px;z-index:4}
+@media(max-width:820px){.arena7{grid-template-columns:minmax(0,1fr)}}
+
+@media(prefers-reduced-motion:reduce){.mv-up,.mv-lr,.mv-edge{animation:none}}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;align-items:flex-start}.npcbox{display:none}.side .btns{margin:0}.map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.title-grid,.result{grid-template-columns:minmax(0,1fr)}.how{display:none}}
+@media(max-height:660px){.npcbox img{width:48px!important;height:auto!important}.parts{display:none}}
+@media(max-height:660px){.rbig{padding:10px 14px;gap:6px}.rbig>img.px{height:56px!important;width:auto!important}.rbig>div>img.px{height:32px!important;width:auto!important}.rbig h2{font-size:24px}.recap{font-size:13px;gap:0 12px;line-height:1.45}.rbig .chip{line-height:1.2}}
+@media(prefers-reduced-motion:reduce){.mole,.key,.hammer{transition:none}.main.shake{animation:none}}
+</style>
+
+<div id="warn"></div>
+<div class="wrap"><div class="win">
+  <div class="tbar"><span class="box"></span><span class="ttl">苹果镇 · 第1章 新手村</span><span class="tools"><span class="tot" id="tot"></span><button id="mute" type="button">音效 开</button></span></div>
+  <main id="screen"><p>正在载入游戏……</p></main>
+</div></div>
+
+<script>
+{
+/* ===== sprites ===== */
+const INK='#1b1b1f';
+function sprCanvas(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,y)=>{[...r].forEach((ch,xx)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(xx,y,1,1);}});});return c;}
+const cache={};
+function spr(key,rows,pal,sc){if(!cache[key])cache[key]=sprCanvas(rows,pal).toDataURL();return `<img class="px" alt="" src="${cache[key]}" width="${rows[0].length*sc}" height="${rows.length*sc}">`;}
+const PERSON=["...kkkk...","..khhhhk..",".khhhhhhk.",".khsssshk.",".kskssksk.",".kssssssk.","..kssssk..",".kcccccck.","kccwccwcck","ksccccccsk",".kcccccck.",".kpk..kpk.",".kpk..kpk.",".kkk..kkk."];
+const HOUSE=["......kkkk......","....kkrrrrkk....","..kkrrrrrrrrkk..","kkrrrrrrrrrrrrkk","kwwwwwwwwwwwwwwk","kwwwwwwwwwwwwwwk","kwwbbwwwwwwbbwwk","kwwbbwwddwwbbwwk","kwwwwwwddwwwwwwk","kwwwwwwddwwwwwwk","kkkkkkkkkkkkkkkk"];
+const TREE=["...gggggg...","..gggggggg..",".gggrgggggg.",".gggggggrgg.","gggggggggggg","ggrggggggggg",".gggggggggg.","..gggttggg..",".....tt.....",".....tt.....","....tttt...."];
+const BOSS=["..kkkkkkkkkk..",".kggggggggggk.",".kgwwggggwwgk.",".kgwkggggkwgk.",".kggggggggggk.",".kggggggggggk.",".kggrrrrrrggk.",".kgggrwwrgggk.",".kggggggggggk.",".kddddddddddk.","..kkkkkkkkkk..","..k.k....k.k.."];
+const STAR=["....y....","...yyy...","yyyyyyyyy",".yyyyyyy.","..yyyyy..",".yyy.yyy.","yy.....yy"];
+const MOLE=["....kkkk....","..kkbbbbkk..",".kbbbbbbbbk.",".kbwkbbwkbk.",".kbbbppbbbk.","kbbbbbbbbbbk","kbllbbbbllbk","kbbbbbbbbbbk","kbbbbbbbbbbk","kbbbbbbbbbbk"];
+const MOLEX=["....kkkk....","..kkbbbbkk..",".kbbbbbbbbk.",".kbkbbbbkbk.",".kbbkbbkbbk.","kbbbbppbbbbk","kbllbbbbllbk","kbbbbbbbbbbk","kbbbbbbbbbbk","kbbbbbbbbbbk"];
+const HAMMER=["kkkkkkkk","kyyyyyyk","kyyyyyyk","kkkkkkkk","...kk...","...kk...","...kk...","...kk..."];
+const TRASH=["..kkkkkk..",".kggggggk.","kkkkkkkkkk",".kgdgdgdk.",".kgdgdgdk.",".kgdgdgdk.",".kgdgdgdk.",".kgdgdgdk.","..kkkkkk.."];
+const CAT=["..k......k..",".kok....kok.",".koookkkook.","kooooooooook","kowkooookwok","koooooppoook","koooookkoook",".kooooooook.","..kkkkkkkk.."];
+const CHEST=["..kkkkkk..",".kyyyyyyk.","kyyyyyyyyk","kkkkkkkkkk","kbbbyybbbk","kbbbkkbbbk","kbbbbbbbbk","kkkkkkkkkk"];
+const catImg=sc=>spr('cat'+sc,CAT,{k:INK,o:'#f5a442',w:'#fff',p:'#ff8fa8'},sc);
+const HERO={k:INK,h:'#3b2a1a',s:'#f6c79e',c:'#009ddc',p:'#2d3a8c',w:'#fff'};
+const person=(id,pal,sc=6)=>spr('p'+id+sc,PERSON,Object.assign({},HERO,pal),sc);
+const star=(on,sc=3)=>spr('s'+on+sc,STAR,{y:on?'#fdb827':'#b9b2a2'},sc);
+const starsRow=(n,sc=3)=>[1,2,3].map(i=>star(i<=n,sc)).join('');
+const house=(id,roof)=>spr('hs'+id,HOUSE,{k:INK,r:roof,w:'#fffdf7',b:'#9edcf5',d:'#8a5a2b'},4);
+const bossImg=sc=>spr('boss'+sc,BOSS,{k:INK,g:'#c9c3b4',w:'#fff',r:'#e03a3e',d:'#8f8878'},sc);
+const mole=(x,sc=6)=>spr('m'+x+sc,x?MOLEX:MOLE,{k:INK,b:'#8a5a2b',w:'#fff',p:'#ff8fa8',l:'#c69c6d'},sc);
+const hammer=sc=>spr('hm'+sc,HAMMER,{k:INK,y:'#e03a3e'},sc);
+
+/* ===== sound ===== */
+let AC=null,muted=false;
+function tone(f,d,type='square',vol=.04,at=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+const SFX={ok:()=>{tone(784,.08);tone(1175,.12,'square',.035,.07);},bad:()=>tone(196,.16,'triangle',.06),step:()=>tone(560,.04),bonk:()=>{tone(160,.06,'square',.06);tone(900,.08,'square',.03,.05);},pop:()=>tone(420,.05,'triangle',.05),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',.04,i*.11))};
+document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'音效 关':'音效 开';};
+
+/* ===== state ===== */
+let state={stars:{}};
+try{const s=JSON.parse(localStorage.getItem('appletown-ch1-v3')||'null');if(s&&s.stars)state=s;}catch(e){}
+const save=()=>{try{localStorage.setItem('appletown-ch1-v3',JSON.stringify(state));}catch(e){}};
+const $=s=>document.querySelector(s);
+const screen=$('#screen');
+const setTot=()=>{$('#tot').textContent='★ '+((state.stars[1]||0)+(state.stars[2]||0)+(state.stars[3]||0)+(state.stars[4]||0)+(state.stars[5]||0)+(state.stars[6]||0)+(state.stars[7]||0)+(state.stars[8]||0))+'/24';};
+const isMac=/Mac/i.test(navigator.platform||'')||/Mac OS X/i.test(navigator.userAgent||'');
+if(!isMac||/iPhone|iPad/i.test(navigator.userAgent||''))$('#warn').innerHTML='<div class="warn">这个游戏要在 Mac 电脑的浏览器上玩，才能检测你按的键。</div>';
+
+/* ===== key names ===== */
+const SN={'⌘':'Command','⌥':'Option','⌃':'Control','⇧':'Shift'};
+const chip=(k,w)=>SN[k]?`<span class="chip">${k}<em>${SN[k]}</em></span>`:`<span class="chip${w?' w':''}">${k}</span>`;
+const kbd=t=>String(t).replace(/([⌘⌥⌃⇧])(?:\s?(?:Command|Option|Control|Shift))?/g,(x,m)=>chip(m)).replace(/\[([^\]]+)\]/g,(x,m)=>chip(m,!MACK.has(m)));
+const MACK=new Set(['delete','fn','大写锁定','return','空格','esc','tab']);
+let H=null;
+const isModKey=e=>['Meta','Alt','Control','Shift','CapsLock','Fn','OS'].includes(e.key);
+function paintMods(e){document.querySelectorAll('.mods span[data-m]').forEach(s=>s.classList.toggle('on',!!(e&&e[s.dataset.m+'Key'])));}
+document.addEventListener('keydown',e=>{paintMods(e);if(H&&H.key)H.key(e);},true);
+document.addEventListener('keyup',e=>{paintMods(e);if(H&&H.up)H.up(e);},true);
+window.addEventListener('blur',()=>paintMods(null));
+
+/* ===== world ===== */
+const NPC={1:{name:'键盘爷爷',pal:{h:'#e9e9e9',c:'#4fa83a',p:'#5b574e'},roof:'#4fa83a'},2:{name:'翻译官小苹',pal:{h:'#1b1b1f',c:'#fdb827',p:'#2d3a8c'},roof:'#fdb827'},3:{name:'输入法阿姨',pal:{h:'#7a3b1d',c:'#f5821f',p:'#6b2d10'},roof:'#f5821f'},4:{name:'橡皮擦工匠',pal:{h:'#c0392b',c:'#e03a3e',p:'#3a3d4a'},roof:'#e03a3e'},5:{name:'光标骑手',pal:{h:'#2a2730',c:'#963d97',p:'#2a2730'},roof:'#963d97'},6:{name:'触控板侦探',pal:{h:'#5b8c2a',c:'#009ddc',p:'#7a5230'},roof:'#009ddc'},7:{name:'窗口管家',pal:{h:'#ff6fa5',c:'#ff6fa5',p:'#963d97'},roof:'#ff6fa5'}};
+const MAP=[[1,'认识新键盘','键盘对照 + 配对 + 打地鼠'],[2,'快捷键餐厅','顾客点菜 + 上菜'],[3,'中英文邮局','送信 + 表情邮票'],[4,'删除的学问','除草 + 垃圾桶投篮'],[5,'光标跳跃','捉虫 + 涂色'],[6,'网页小侦探','滑动 + 放大 + 右键找线索'],[7,'桌面大作战','手势管窗口 + 突发状况']];
+
+let raf=null;const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=null;}};
+let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t;};const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+function drawScene(cv){
+  const W=200,Hh=100;cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
+  const hs=[1,2,3,4,5,6,7].map(i=>sprCanvas(HOUSE,{k:INK,r:NPC[i].roof,w:'#fffdf7',b:'#9edcf5',d:'#8a5a2b'}));
+  const tree=sprCanvas(TREE,{g:'#3f8f34',r:'#e03a3e',t:'#7a5230'}),hero=sprCanvas(PERSON,HERO);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+  function frame(now){const t=(now-t0)/1000;
+    [['#7fd0f2',0],['#9edcf5',18],['#bfe8f8',34]].forEach(([c,y])=>{x.fillStyle=c;x.fillRect(0,y,W,Hh);});
+    x.fillStyle='#fdb827';x.fillRect(160,10,14,14);x.fillStyle='#ffd66b';x.fillRect(162,12,10,10);
+    const cx=reduce?20:(t*4)%240-40;x.fillStyle='#fff';x.fillRect(cx,14,22,5);x.fillRect(cx+5,10,12,5);x.fillRect(cx+90,24,18,4);x.fillRect(cx+94,21,9,4);
+    x.fillStyle='#a6db8e';for(let i=0;i<W;i+=2){const h=8+Math.round(6*Math.sin(i/14));x.fillRect(i,52-h,2,h+10);}
+    x.fillStyle='#6fbf58';x.fillRect(0,56,W,Hh);x.fillStyle='#4fa83a';for(let i=0;i<W;i+=7)x.fillRect(i,58+(i*7)%9,2,2);
+    x.fillStyle='#d9b27c';x.fillRect(0,84,W,8);
+    hs.forEach((h,i)=>x.drawImage(h,6+i*27,(i%2?58:62)+12));x.drawImage(tree,186,64);x.drawImage(tree,-4,62);
+    const hx=reduce?92:((t*14)%230)-20,bob=reduce?0:Math.floor(t*6)%2;x.drawImage(hero,Math.round(hx),74-bob);
+    if(!reduce)raf=requestAnimationFrame(frame);}
+  stop();if(reduce)frame(performance.now());else raf=requestAnimationFrame(frame);
+}
+function titleScreen(){
+  H=null;stop();clearTimers();setTot();const any=!!state.stars[1];
+  screen.innerHTML=`<div class="title-scene"><canvas class="px" id="scene"></canvas></div>
+  <div class="title-grid"><div><h1 class="logo"><small>APPLE TOWN · CH.1</small>苹果镇新手村</h1>
+   <div class="stripe">${['#4fa83a','#fdb827','#f5821f','#e03a3e','#963d97','#009ddc'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+   <p class="story">你是「小窗」，刚从 Windows 村搬到苹果镇。这里的键盘长得有点不一样，别担心，镇上的居民会一个键一个键教你。每位居民都准备了一个不同的小游戏。</p>
+   <div class="btns"><button class="btn go" id="start">${any?'继续冒险':'开始冒险'} ⏎</button></div></div>
+  <div class="how"><b>开始前</b><ul><li>请在 Mac 上用 Safari 或 Chrome 打开</li><li>不限时，慢慢来，按错了会有人提醒你</li><li>每个画面一屏就能看完</li></ul></div></div>`;
+  drawScene($('#scene'));
+  $('#start').onclick=()=>{SFX.step();mapScreen();};
+  H={key:e=>{if(e.key==='Enter'){e.preventDefault();$('#start').click();}}};
+}
+function mapScreen(){
+  H=null;stop();clearTimers();setTot();
+  screen.innerHTML=`<div class="maphead"><div><h2>苹果镇地图</h2><p>按顺序拜访居民，每关都是不同的小游戏。</p></div><button class="btn ghost" id="home">回到封面</button></div>
+  <div class="map">${MAP.map(([id,t,sub])=>{const n=NPC[id],built=id<=7,open=built&&(id===1||!!state.stars[id-1]);const here=open&&!state.stars[id];return `<button class="house" data-id="${id}" ${open?'':'disabled'}>${built?(open?'':'<span class="lock">先过上一关</span>'):'<span class="lock">制作中</span>'}${here?`<span class="here">${person('hero',{},3)}</span>`:''}<span class="hs">${house(id,n.roof)}${person(id,n.pal,3)}</span><span class="num">LEVEL ${id}</span><b>${t}</b><span class="who">${n.name}</span><span class="st">${built?starsRow(state.stars[id]||0,2):''}</span></button>`;}).join('')}
+  <button class="house boss" id="bossb" ${state.stars[7]?'':'disabled'}>${state.stars[7]?'':'<span class="lock">先过第7关</span>'}${state.stars[7]&&!state.stars[8]?`<span class="here">${person('hero',{},3)}</span>`:''}<span class="hs">${bossImg(4)}</span><span class="num">BOSS</span><b>老 Ctrl 大王</b><span class="who">最终挑战</span><span class="st">${starsRow(state.stars[8]||0,2)}</span></button></div>`;
+  screen.querySelectorAll('.house[data-id]').forEach(b=>b.onclick=()=>{SFX.step();[level1,level2,level3,level4,level5,level6,level7][+b.dataset.id-1]();});
+  $('#home').onclick=titleScreen;$('#bossb').onclick=()=>{SFX.step();bossLevel();};
+  H={key:e=>{if(e.key==='Enter'){e.preventDefault();([level1,level2,level3,level4,level5,level6,level7,bossLevel].find((f,k)=>!state.stars[k+1])||bossLevel)();}}};
+}
+
+/* ===== keycap builder: for shortcuts the browser can't detect ===== */
+const KB_KEYS={fn:['fn','🌐 地球'],ctrl:['⌃','Control'],alt:['⌥','Option'],meta:['⌘','Command'],shift:['⇧','Shift'],space:['空格',''],tab:['tab',''],esc:['esc',''],q:['Q',''],w:['W',''],e:['E',''],del:['delete','']};
+const kbLabel=k=>`${KB_KEYS[k][0]}${KB_KEYS[k][1]?`<em>${KB_KEYS[k][1]}</em>`:''}`;
+/* need: one answer (array of key ids) or several answers (array of arrays) */
+function keyBuilder(box,keys,need,onOk,onBad){
+  const alts=Array.isArray(need[0])?need:[need];const slots=alts[0].length,maxLen=Math.max(...alts.map(a=>a.length));
+  let picked=[],lock=false;
+  box.innerHTML=`<div class="kb2"><div class="tray"></div><div class="kb2keys">${keys.map(k=>`<button class="kcap" data-k="${k}">${kbLabel(k)}</button>`).join('')}</div></div>`;
+  const kb=box.querySelector('.kb2'),tray=box.querySelector('.tray');
+  const paint=()=>{const n=Math.max(slots,picked.length);tray.innerHTML=Array.from({length:n},(_,i)=>picked[i]?`<span class="slot f">${kbLabel(picked[i])}</span>`:'<span class="slot">?</span>').join('<b>+</b>');
+    box.querySelectorAll('.kcap').forEach(b=>b.classList.toggle('on',picked.includes(b.dataset.k)));};
+  box.querySelectorAll('.kcap').forEach(b=>b.onclick=()=>{
+    if(lock)return;const k=b.dataset.k,i=picked.indexOf(k);
+    if(i>=0)picked.splice(i,1);else picked.push(k);SFX.pop();paint();
+    const hit=alts.find(a=>a.length===picked.length&&a.every(x=>picked.includes(x)));
+    if(hit){lock=true;kb.classList.add('ok');SFX.ok();onOk(picked.slice());return;}
+    if(picked.length>=maxLen){lock=true;kb.classList.add('bad');SFX.bad();onBad(picked.slice());
+      later(()=>{picked=[];lock=false;kb.classList.remove('bad');paint();},800);}
+  });
+  paint();
+}
+const kbWrong=(p,need,ans)=>p.includes('ctrl')&&!need.includes('ctrl')&&need.includes('meta')?`这是 ⌃ Control，不是 Windows 的 [Ctrl] 哦！在 Mac 上换成 ⌘ Command。答案是 ${ans}，再拼一次。`
+  :p.includes('alt')&&!need.includes('alt')?`⌥ Option 在这里用不上哦。答案是 ${ans}，再拼一次。`:`差一点！答案是 ${ans}，再拼一次。`;
+
+/* ===== LEVEL 1 ===== */
+function level1(){
+  stop();clearTimers();
+  const n=NPC[1];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第1关 · 认识新键盘</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识新邻居</span><span>② 键帽配对</span><span>③ 键盘打地鼠</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(1,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><div class="mods">你的键盘：${[['ctrl','⌃'],['alt','⌥'],['meta','⌘'],['shift','⇧']].map(([m,s])=>`<span data-m="${m}">${s}<em>${SN[s]}</em></span>`).join('')}</div><span class="sp" style="flex:1"></span><span class="hint">按下修饰键，这里也会亮</span></div>`;
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${h}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+
+  /* ---- part 1: compare keyboards ---- */
+  function part1(){
+    setPart(0);
+    main.innerHTML=`<div class="kbwrap">
+      <div class="kbrow"><div class="os">Windows<small>以前的键盘</small></div><div class="keys">
+        <div class="key w" data-k="wctrl">Ctrl</div><div class="key w" data-k="wwin">⊞<em>Win 键</em></div><div class="key w" data-k="walt">Alt</div><div class="key w space">空格</div><div class="key w" data-k="walt2">Alt</div><div class="key w" data-k="wctrl2">Ctrl</div></div></div>
+      <div class="kbrow"><div class="os">Mac<small>现在的键盘</small></div><div class="keys">
+        <div class="key" data-k="fn">fn<em>🌐 地球</em></div><div class="key" data-k="ctrl">⌃<em>Control</em></div><div class="key" data-k="alt">⌥<em>Option</em></div><div class="key" data-k="meta">⌘<em>Command</em></div><div class="key space">空格</div><div class="key" data-k="meta2">⌘<em>Command</em></div><div class="key" data-k="alt2">⌥<em>Option</em></div></div></div>
+      <div class="task" id="task"></div></div>`;
+    const S=[
+      {t:'小窗你好！我是键盘爷爷。先别急着学快捷键，咱们看看两块键盘最下面一排，有什么不一样。',task:'上面是 Windows 键盘，下面是 Mac 键盘。点「继续」开始认识。',w:[],m:[]},
+      {t:'第一位新邻居最重要：Windows 上的 [Ctrl]，到了 Mac 上，大多数时候要换成 ⌘ Command。',task:'在你的键盘上按一下 ⌘ Command（空格键旁边那个）',w:['wctrl','wctrl2'],m:['meta','meta2'],need:'meta',why:'复制、粘贴、保存这些快捷键，在 Mac 上都靠 ⌘ Command。'},
+      {t:'第二位：Windows 的 [Alt]，在 Mac 上叫 ⌥ Option。键帽上有时还印着 alt。',task:'按一下 ⌥ Option',w:['walt','walt2'],m:['alt','alt2'],need:'alt',why:'⌥ Option 常用来打特殊符号，或者配合其它键做「进阶操作」。'},
+      {t:'小心这一位！Mac 上也有一个 ⌃ Control，名字和 Windows 的 Ctrl 很像，但它不是 Ctrl 的替身。',task:'按一下 ⌃ Control（左下角 fn 旁边）',w:[],m:['ctrl'],need:'ctrl',why:'记住：想用 Windows 的 Ctrl 时，找 ⌘ Command，不要找 ⌃ Control。'},
+      {t:'这位是老熟人：⇧ Shift，和 Windows 上的 Shift 一模一样。',task:'按一下 ⇧ Shift',w:[],m:[],need:'shift',why:'⇧ 这个向上的箭头符号，以后在菜单里会经常看到。'},
+      {t:'Windows 的 [⊞ Win 键] 在 Mac 上没有。想搜索 App 和文件，用 ⌘ Command + 空格，叫「聚焦搜索」。',task:'这个组合会被系统抢走，网页检测不到，所以你记住就好。看完点「继续」。',w:['wwin'],m:['meta'],why:null},
+      {t:'最后是左下角的 fn 🌐 地球键。按住它再按最上面一排，才是 F1 到 F12；单按一下还能切换输入法。',task:'网页检测不到这个键，记住它在最左下角就好。看完点「继续」。',w:[],m:['fn'],why:null}
+    ];
+    let i=0;
+    function show(){
+      const s=S[i];
+      main.querySelectorAll('.key').forEach(k=>{const id=k.dataset.k;k.classList.remove('lit','pair');if(s.w.includes(id)||s.m.includes(id))k.classList.add('pair');
+        k.classList.toggle('dim',!!(s.w.length+s.m.length)&&!!id&&!s.w.includes(id)&&!s.m.includes(id)&&!k.classList.contains('on'));});
+      say(s.t);const task=$('#task');task.className='task';task.innerHTML=kbd(s.task);
+      if(!s.need){showNext(()=>{i++;i<S.length?show():done1();});}
+    }
+    function done1(){say('全部认识啦！口诀记住：<b>Windows 的 Ctrl，Mac 上换成 ⌘ Command。</b>接下来玩个配对小游戏。');main.querySelectorAll('.key').forEach(k=>k.classList.remove('dim','pair'));$('#task').innerHTML=kbd('[Ctrl] → ⌘ &nbsp; [Alt] → ⌥ &nbsp; [Shift] → ⇧ &nbsp; [Win 键搜索] → ⌘ + 空格');showNext(part2,'去配对');}
+    H={key:e=>{
+      if(enterNext(e))return;
+      const s=S[i];if(!s||!s.need||onNext)return;
+      const map={Meta:'meta',Alt:'alt',Control:'ctrl',Shift:'shift'};const k=map[e.key];
+      if(!k){if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();return;}
+      if(k===s.need){SFX.ok();main.querySelectorAll(`.key[data-k^="${k}"]`).forEach(x=>x.classList.add('lit','on'));const task=$('#task');task.className='task ok';task.innerHTML='✔ 就是它！'+kbd(s.why);showNext(()=>{i++;show();});}
+      else{miss++;SFX.bad();shake();const nm={meta:'⌘ Command',alt:'⌥ Option',ctrl:'⌃ Control',shift:'⇧ Shift'};say(`你按的是 ${nm[k]}。再找找看，键盘上亮红框的那个就是。`,'提示：红框标出了它在键盘上的位置');}
+    }};
+    show();
+  }
+
+  /* ---- part 2: matching ---- */
+  function part2(){
+    setPart(1);
+    const P=[['Ctrl','⌘','Command'],['Alt','⌥','Option'],['Shift','⇧','Shift'],['Win 键 搜索','⌘ + 空格','聚焦搜索'],['Enter 回车','return','换行/确认'],['Backspace 退格','delete','往左删']];
+    const L=[...P.keys()].sort(()=>Math.random()-.5),R=[...P.keys()].sort(()=>Math.random()-.5);
+    main.innerHTML=`<div class="match"><div class="col"><h4>Windows 的键</h4>${L.map(k=>`<button class="card w" data-s="L" data-k="${k}">${P[k][0]}</button>`).join('')}</div>
+      <div class="col"><h4>Mac 的键</h4>${R.map(k=>`<button class="card" data-s="R" data-k="${k}">${P[k][1]}<em>${P[k][2]}</em></button>`).join('')}</div></div>
+      <div class="task" id="task">先点左边一张，再点右边和它对应的那张。也可以反过来点。</div>`;
+    say('配对时间！帮这些键帽找到它们在 Mac 上的新家。不限时，慢慢想。');
+    let sel=null,left=P.length;
+    main.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+      if(c.classList.contains('done'))return;
+      if(!sel||sel.dataset.s===c.dataset.s){main.querySelectorAll('.card.sel').forEach(x=>x.classList.remove('sel'));sel=c;c.classList.add('sel');SFX.pop();return;}
+      const a=sel,b=c;sel=null;a.classList.remove('sel');
+      if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');SFX.ok();left--;const p=P[+a.dataset.k];
+        say(`配对成功：Windows 的 [${p[0]}] = Mac 的 ${p[1]}（${p[2]}）。`);
+        if(!left){$('#task').className='task ok';$('#task').innerHTML='✔ 全部配对成功！';say('太棒了，全部配对成功！最后来玩打地鼠，这次要在键盘上真的按。');showNext(part3,'去打地鼠');}}
+      else{miss++;SFX.bad();a.classList.add('bad');b.classList.add('bad');later(()=>{a.classList.remove('bad');b.classList.remove('bad');},450);const p=P[+(a.dataset.s==='L'?a:b).dataset.k];say(`不对哦。提示：Windows 的 [${p[0]}] 对应的是 ${p[1]}。`);}
+    });
+    H={key:e=>{enterNext(e);}};
+  }
+
+  /* ---- part 3: whack-a-mole ---- */
+  function part3(){
+    setPart(2);
+    const HOLES=[['ctrl','⌃','Control'],['alt','⌥','Option'],['meta','⌘','Command'],['shift','⇧','Shift']];
+    const Qs=[{w:'Ctrl',a:'meta'},{w:'Alt',a:'alt'},{w:'Shift',a:'shift'},{w:'Ctrl',a:'meta'},{w:'Alt',a:'alt'},{w:'复制 Ctrl + C',a:'meta',combo:'KeyC',show:'⌘ + C'},{w:'Ctrl',a:'meta'},{w:'粘贴 Ctrl + V',a:'meta',combo:'KeyV',show:'⌘ + V'}];
+    main.innerHTML=`<div class="task" id="task">地鼠举着 Windows 的键名，你在键盘上按 Mac 里对应的键，就能敲它！</div>
+      <div class="field" id="field">${HOLES.map(([m,s,nm],i)=>`<div class="hole" data-h="${i}"><div class="burrow"><div class="mole" id="mole${i}"><div class="sign"></div>${mole(0,6)}</div></div><div class="pit"></div></div>`).join('')}</div>
+      <div class="btns"><span class="score" id="sc">0 / ${Qs.length}</span></div>`;
+    say('地鼠来捣乱了！它们只会说 Windows 的话。听到 Windows 的键名，你就按 Mac 上对应的键敲它。','不限时，按错也没关系');
+    let qi=0,cur=null,got=0,tries=0,hintT=null;
+    function up(){
+      if(qi>=Qs.length)return finish();
+      const q=Qs[qi];tries=0;const hole=Math.floor(Math.random()*4);cur={q,hole};
+      const m=$('#mole'+hole);m.querySelector('.sign').innerHTML=`${q.w}<em>Windows 叫法</em>`;m.querySelector('img').outerHTML=mole(0,6);m.classList.remove('hit');m.classList.add('up');SFX.pop();
+      $('#task').className='task';$('#task').innerHTML=q.combo?`地鼠说：「${q.w}」。在 Mac 上要按哪个组合？`:`地鼠说：「我是 Windows 的 ${q.w}」。在 Mac 上按哪个键？`;
+      clearTimeout(hintT);hintT=later(()=>{if(cur&&cur.q===q){hints++;say(`小提示：Windows 的 ${q.w.replace(/^.+? /,'')} 对应 ${q.show||HOLES.find(h=>h[0]===q.a)[1]}。`);}},7000);
+    }
+    function whack(){
+      const {q,hole}=cur;cur=null;clearTimeout(hintT);got++;$('#sc').textContent=got+' / '+Qs.length;
+      const m=$('#mole'+hole);m.classList.add('hit');m.querySelector('img').outerHTML=mole(1,6);
+      const hm=document.createElement('div');hm.className='hammer';hm.innerHTML=hammer(5);m.parentNode.appendChild(hm);requestAnimationFrame(()=>hm.classList.add('down'));
+      const p=document.createElement('div');p.className='pop';p.textContent=tries?'GOOD':'PERFECT';p.style.left='30%';p.style.top='10px';m.parentNode.appendChild(p);
+      SFX.bonk();$('#task').className='task ok';$('#task').innerHTML='✔ 敲中了！'+kbd(q.combo?`${q.w} 在 Mac 上是 ${q.show}`:`Windows 的 [${q.w}] = Mac 的 ${HOLES.find(h=>h[0]===q.a)[1]}`);
+      say(['好样的！','漂亮！','就是这样！','越来越熟练了！'][got%4]);
+      later(()=>{m.classList.remove('up');hm.remove();p.remove();},700);later(()=>{qi++;up();},1300);
+    }
+    H={key:e=>{
+      if(enterNext(e))return;
+      if(!cur||e.repeat)return;
+      if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();
+      const map={Meta:'meta',Alt:'alt',Control:'ctrl',Shift:'shift'};const k=map[e.key];const q=cur.q;
+      if(q.combo){
+        if(k)return;
+        if(e.code===q.combo&&e.metaKey&&!e.ctrlKey&&!e.altKey)return whack();
+        tries++;miss++;SFX.bad();shake();
+        say(e.ctrlKey&&e.code===q.combo?`哈，抓到 Windows 习惯了！这里不按 [Ctrl]，要按 ${q.show}。`:`不对哦。按住 ⌘ Command 不放，再按 ${q.combo.slice(3)}。`);return;
+      }
+      if(!k)return;
+      if(k===q.a)return whack();
+      tries++;miss++;SFX.bad();shake();
+      const nm={meta:'⌘ Command',alt:'⌥ Option',ctrl:'⌃ Control',shift:'⇧ Shift'};
+      say(k==='ctrl'&&q.a==='meta'?`这是 ⌃ Control，名字像但不是它！Windows 的 [Ctrl] 在 Mac 上是 ⌘ Command。`:`你按的是 ${nm[k]}，地鼠笑你了。再想想 Windows 的 [${q.w}] 对应谁？`);
+    }};
+    later(up,900);
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[1]=Math.max(state.stars[1]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(1,n.pal,6)}<h2>第1关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！你已经认识 Mac 键盘了。':'按错 '+miss+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap">${[['[Ctrl]','⌘'],['[Alt]','⌥'],['[Shift]','⇧'],['[Win 键搜索]','⌘ + 空格']].map(([a,b])=>`<span>${kbd(a)} → ${kbd(b)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：快捷键餐厅 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">Mac 自带 · 免费</span><h3>修饰键设置</h3><p>${kbd('实在改不过来？系统设置 › 键盘 › 键盘快捷键 › 修饰键，可以把 ⌃ Control 和 ⌘ Command 互换。不过爷爷建议先坚持用一周原生键位，大部分人很快就习惯了，以后用谁的 Mac 都不别扭。')}</p><p class="hint">键盘爷爷：「下一站去找翻译官小苹，她会教你更多快捷键。」</p></div></div>`;
+    $('#again').onclick=level1;$('#m').onclick=level2;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level2();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 2 ===== */
+const SC={
+ all:{w:'Ctrl + A',what:'全选',k:'KeyA',l:'A'},copy:{w:'Ctrl + C',what:'复制',k:'KeyC',l:'C'},paste:{w:'Ctrl + V',what:'粘贴',k:'KeyV',l:'V'},
+ undo:{w:'Ctrl + Z',what:'撤销',k:'KeyZ',l:'Z'},redo:{w:'Ctrl + Y',what:'重做',k:'KeyZ',l:'Z',shift:1},cut:{w:'Ctrl + X',what:'剪切',k:'KeyX',l:'X'},
+ save:{w:'Ctrl + S',what:'保存',k:'KeyS',l:'S'},find:{w:'Ctrl + F',what:'查找',k:'KeyF',l:'F'}};
+const macOf=c=>(c.shift?'⇧ + ':'')+'⌘ + '+c.l;
+const isHit=(e,c)=>e.code===c.k&&e.metaKey&&!e.ctrlKey&&!e.altKey&&e.shiftKey===!!c.shift;
+function level2(){
+  stop();clearTimers();
+  const n=NPC[2];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第2关 · 快捷键餐厅</h2><span class="sp"></span><div class="parts" id="parts"><span>① 魔法便签</span><span>② 快捷键餐厅</span><span>③ 电话订单</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(2,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><div class="mods">你的键盘：${[['ctrl','⌃'],['alt','⌥'],['meta','⌘'],['shift','⇧']].map(([m,s])=>`<span data-m="${m}">${s}<em>${SN[s]}</em></span>`).join('')}</div><span class="sp" style="flex:1"></span><span class="hint">口诀：Windows 的 Ctrl，Mac 上换成 ⌘ Command</span></div>`;
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+  const rule=(c,show)=>`<div class="rule"><div class="side2 w"><small>Windows 上</small>${kbd('['+c.w+']')}</div><span style="font:700 20px Silkscreen">→</span><div class="side2${show?'':' q'}"><small>Mac 上</small>${show?kbd(macOf(c)):'？'}</div></div>`;
+  const wrongMsg=(e,c)=>{
+    if(e.ctrlKey&&e.code===c.k)return `抓到 Windows 习惯啦！这里不按 [Ctrl]，要按 ${macOf(c)}。`;
+    if(c.shift&&e.metaKey&&e.code===c.k&&!e.shiftKey)return `差一点！只按 ⌘ + Z 是撤销。重做还要加上 ⇧ Shift：${macOf(c)}。`;
+    if(e.metaKey&&e.code!==c.k)return `⌘ Command 按对了，字母不对哦。「${c.what}」是 ${macOf(c)}。`;
+    return `不对哦。按住 ⌘ Command 不放，再按 ${c.shift?'⇧ Shift 和 ':''}${c.l}。`;
+  };
+
+  /* ---- part 1: magic memo ---- */
+  function part1(){
+    setPart(0);
+    main.innerHTML=`<div class="pads2"><div class="memo"><h5>便签 A</h5><div class="txt" id="ta">苹果镇欢迎你！</div></div><div class="memo"><h5>便签 B</h5><div class="txt" id="tb"></div></div></div>
+      <div class="clip" id="clip">剪贴板：空的</div><div id="rule"></div><div class="task" id="task"></div>`;
+    let A='苹果镇欢迎你！',B='',clip='',hist=[],future=[],selA=false;
+    const paint=()=>{$('#ta').textContent=A;$('#tb').textContent=B;$('#ta').classList.toggle('sel',selA&&!!A);$('#clip').textContent='剪贴板：'+(clip?'「'+clip+'」':'空的');};
+    const S=[
+      {c:SC.all,t:'欢迎光临！我是翻译官小苹。好消息：Windows 的快捷键，在 Mac 上大多只要把 [Ctrl] 换成 ⌘ Command。我们先在便签上试试。',task:'先「全选」便签 A 的文字',fx:()=>{selA=true;}},
+      {c:SC.copy,t:'选中了！现在把它复制下来。',task:'「复制」选中的文字',fx:()=>{clip=A;}},
+      {c:SC.paste,t:'看下面的剪贴板，文字已经在里面了。把它贴到便签 B。',task:'「粘贴」到便签 B',fx:()=>{hist.push(B);B=B+clip;selA=false;}},
+      {c:SC.undo,t:'后悔了？撤销一下，便签 B 就回到刚才的样子。',task:'「撤销」刚才的粘贴',fx:()=>{future.push(B);B=hist.pop()||'';}},
+      {c:SC.redo,t:'又不后悔了？这里有个小区别：Windows 用 [Ctrl + Y] 重做，Mac 上是 ⇧ Shift + ⌘ Command + Z。',task:'「重做」，把文字找回来',fx:()=>{hist.push(B);B=future.pop()||B;}},
+      {c:SC.cut,t:'「剪切」就是复制完顺手删掉。在文字里用 ⌘ + X 就行。（剪切文件不一样，第2章再讲。）',task:'把便签 A 的文字「剪切」走',fx:()=>{clip=A;A='';}},
+      {c:SC.save,t:'最后，做完事情记得保存！',task:'「保存」便签',fx:()=>{const m=document.querySelectorAll('.memo');m.forEach(x=>{if(!x.querySelector('.stamp'))x.insertAdjacentHTML('beforeend','<span class="stamp">已保存 ✔</span>');});}}
+    ];
+    let i=0,tries=0;
+    function show(){const s=S[i];tries=0;say(s.t);$('#rule').innerHTML=rule(s.c,true);const tk=$('#task');tk.className='task';tk.innerHTML=kbd(`${s.task}：按 ${macOf(s.c)}`);paint();}
+    H={key:e=>{
+      if(enterNext(e))return;
+      if(onNext||e.repeat||isModKey(e))return;
+      if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();
+      if(!e.metaKey&&!e.ctrlKey)return;
+      const s=S[i];
+      if(isHit(e,s.c)){SFX.ok();s.fx();paint();const tk=$('#task');tk.className='task ok';tk.innerHTML=kbd(`✔ ${s.c.what}成功！Windows 的 [${s.c.w}] = Mac 的 ${macOf(s.c)}`);
+        showNext(()=>{i++;if(i<S.length)show();else{say('便签玩明白了！其实就一条规则：[Ctrl] 换成 ⌘。下面去餐厅帮我招呼客人吧。');showNext(part2,'去餐厅');}});}
+      else{miss++;SFX.bad();shake();say(wrongMsg(e,s.c));}
+    }};
+    show();
+  }
+
+  /* ---- part 2: restaurant ---- */
+  function part2(){
+    setPart(1);
+    const orders=[SC.copy,SC.paste,SC.undo,SC.all,SC.save,SC.find,SC.cut,SC.redo].sort(()=>Math.random()-.5);
+    const pals=[{h:'#7a3b1d',c:'#e03a3e',p:'#2d3a8c'},{h:'#1b1b1f',c:'#4fa83a',p:'#5b574e'},{h:'#c69c6d',c:'#963d97',p:'#3a3d4a'},{h:'#e9e9e9',c:'#009ddc',p:'#2d3a8c'}];
+    main.innerHTML=`<div class="task" id="task">客人会说 Windows 的叫法，你在键盘上按 Mac 的快捷键上菜。</div>
+      <div class="shop" id="shop"><span class="sign2">快捷键餐厅</span><div class="patience"><i id="pt"></i></div><span class="coins" id="coins">金币 0</span><div class="cust" id="cust"></div><div class="counter" id="counter">柜台</div></div>`;
+    say('客人来了！他们只会说 Windows 的叫法。不着急，慢慢想。','上得快有小费，上得慢也没关系');
+    let oi=0,coins=0,cur=null,t0=0,tries=0,pt=null;
+    function come(){
+      if(oi>=orders.length)return done2();
+      const c=orders[oi];cur=c;tries=0;t0=Date.now();
+      const cu=$('#cust');cu.className='cust';cu.innerHTML=`<div class="say2">我要「${c.what}」！<small>在 Windows 上是 ${c.w}</small></div>${person('c'+(oi%4),pals[oi%4],5)}`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>cu.classList.add('in')));
+      $('#counter').textContent=`第 ${oi+1} 位客人，共 ${orders.length} 位`;
+      $('#task').className='task';$('#task').innerHTML='客人点了「'+c.what+'」，按什么上菜？';
+      clearInterval(pt);pt=setInterval(()=>{const left=Math.max(0,1-(Date.now()-t0)/15000);const el=$('#pt');if(!el){clearInterval(pt);return;}el.style.width=left*100+'%';el.style.background=left<.3?'var(--o)':'var(--g)';
+        if(left<.5&&cur===c&&!c._hinted){c._hinted=1;hints++;say(`小提示：「${c.what}」是 ${macOf(c)}。`);}},200);
+    }
+    function serve(){
+      const c=cur;cur=null;clearInterval(pt);const fast=Date.now()-t0<7000&&!tries;coins+=fast?3:1;$('#coins').textContent='金币 '+coins;
+      SFX.ok();tone(1320,.06,'square',.03,.15);
+      $('#counter').innerHTML=`<span class="dish">${c.what} 套餐</span> 上菜！${fast?'+3 金币（含小费）':'+1 金币'}`;
+      $('#task').className='task ok';$('#task').innerHTML=kbd(`✔ Windows 的 [${c.w}] = Mac 的 ${macOf(c)}`);
+      const cu=$('#cust');cu.querySelector('.say2').innerHTML='谢谢！好吃！';
+      say(['上菜真快！','客人很满意！','你越来越熟练了！','完美！'][oi%4]);
+      later(()=>cu.classList.replace('in','out'),900);later(()=>{oi++;come();},1500);
+    }
+    function done2(){clearInterval(pt);$('#counter').textContent=`今天赚了 ${coins} 金币！`;$('#task').className='task ok';$('#task').textContent='✔ 8 位客人都吃饱了！';say(`营业结束，赚了 ${coins} 金币！还有最后一件事：有几道菜只接电话订单。`);showNext(part3,'接电话');}
+    H={key:e=>{
+      if(enterNext(e))return;
+      if(!cur||e.repeat||isModKey(e))return;
+      if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();
+      if(isHit(e,cur))return serve();
+      if(!e.metaKey&&!e.ctrlKey&&!e.altKey)return;
+      tries++;miss++;SFX.bad();shake();say(wrongMsg(e,cur));
+    }};
+    later(come,600);
+  }
+
+  /* ---- part 3: phone orders (system shortcuts, built with keycaps) ---- */
+  function part3(){
+    setPart(2);
+    const Q=[
+      {q:'我想彻底关掉整个程序',w:'Alt + F4',need:['meta','q'],ans:'⌘ + Q',ex:'⌘ + Q 才是真正退出 App。点左上角红色按钮或 ⌘ + W 只关掉窗口，App 可能还在后台。'},
+      {q:'我想切换到另一个程序',w:'Alt + Tab',need:['meta','tab'],ans:'⌘ + Tab',ex:'按住 ⌘ Command 不放，连按 Tab 来挑。'},
+      {q:'我想搜一个 App 或文件',w:'按 Win 键搜索',need:['meta','space'],ans:'⌘ + 空格',ex:'⌘ + 空格 打开「聚焦搜索」，输入几个字就能找到。'},
+      {q:'程序卡死了，我要强制关掉',w:'Ctrl + Shift + Esc',need:['alt','meta','esc'],ans:'⌥ + ⌘ + Esc',ex:'⌥ Option + ⌘ Command + Esc 会弹出「强制退出」窗口。'}
+    ];
+    say('这几个快捷键一按就会关掉浏览器，或者被系统抢走，网页检测不到。所以我们玩「拼键帽」：在下面的键盘上点出这组键。');
+    let qi=0;
+    function ask(){
+      if(qi>=Q.length)return finish();
+      const q=Q[qi];
+      main.innerHTML=`<div class="phone">电话铃响了：「${q.q}！」<small>${kbd('在 Windows 上，我会按 ['+q.w+']')}</small></div><div id="kb" style="width:100%"></div><div class="task" id="task">在 Mac 上要按哪几个键？依次点出来（第 ${qi+1} / ${Q.length} 通电话）</div>`;
+      tone(1200,.08,'square',.03);tone(1200,.08,'square',.03,.15);
+      keyBuilder($('#kb'),['fn','ctrl','alt','meta','shift','tab','esc','space','q','w'],q.need,
+        ()=>{$('#task').className='task ok';$('#task').innerHTML=kbd('✔ '+q.ex);say('拼对了！订单完成。');showNext(()=>{qi++;ask();});},
+        p=>{miss++;say(kbWrong(p,q.need,q.ans));});
+    }
+    H={key:e=>{enterNext(e);}};
+    ask();
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[2]=Math.max(state.stars[2]||0,st);save();setTot();SFX.win();
+    const recap=[SC.copy,SC.paste,SC.cut,SC.undo,SC.redo,SC.all,SC.find,SC.save];
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(2,n.pal,6)}<h2>第2关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！常用快捷键你都会了。':'按错 '+miss+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap">${recap.map(c=>`<span>${c.what}：${kbd(macOf(c))}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：中英文邮局 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">免费</span><h3>Maccy</h3><p>${kbd('剪贴板历史小工具。Mac 自带的剪贴板只记得最后一次复制的东西，装了 Maccy 之后，按 ⇧ + ⌘ + C 就能翻出之前复制过的所有内容。')}</p><p class="hint">翻译官小苹：「下一站去找输入法阿姨，教你切换中英文。」</p></div></div>`;
+    $('#again').onclick=level2;$('#m').onclick=level3;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level3();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 3 ===== */
+function level3(){
+  stop();clearTimers();
+  const n=NPC[3];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第3关 · 中英文邮局</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识输入法</span><span>② 小邮差送信</span><span>③ 表情邮票</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(3,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><span class="hint">切换中英文：轻按一下 [大写锁定] 键（很多键盘上印着「中/英」）</span></div>`;
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  document.querySelector('.bar .hint').innerHTML=kbd('切换中英文：轻按一下 [大写锁定] 键（很多键盘上印着「中/英」）');
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&onNext){e.preventDefault();next.click();return true;}return false;};
+  const isEn=w=>/^[A-Za-z ]+$/.test(w);
+  /* typing helper: watches IME state and gives gentle hints */
+  function typer(inp,target,onDone,onHint){
+    let warned=false;
+    const norm=v=>v.replace(/\s/g,'').toLowerCase();
+    const chk=()=>{if(norm(inp.value)===norm(target)){inp.disabled=true;onDone();}};
+    inp.addEventListener('compositionstart',()=>{if(isEn(target)&&!warned){warned=true;onHint('en');}});
+    inp.addEventListener('compositionend',()=>setTimeout(chk,0));
+    inp.addEventListener('input',e=>{if(e.isComposing)return;
+      if(!isEn(target)&&/[a-z]/i.test(inp.value)&&!warned){warned=true;onHint('zh');}
+      chk();});
+    inp.focus();
+  }
+
+  /* ---- part 1: meet the input menu ---- */
+  function part1(){
+    setPart(0);
+    main.innerHTML=`<div class="menubar"><b>访达</b><span>文件</span><span>编辑</span><span>显示</span><span class="sp2"></span><span class="ime" id="ime">拼</span><span>周三 12:00</span></div>
+      <div class="task" id="task"></div><input class="typebox" id="tb" autocomplete="off" spellcheck="false" placeholder="在这里打字" hidden>`;
+    const S=[
+      {t:'小窗，打字还习惯吗？我是输入法阿姨。先看屏幕右上角的菜单栏，那里有个小图标。',task:'「拼」表示现在是中文拼音，「A」表示英文。点一下上面的图标试试，它会来回变。',ime:true},
+      {t:'在 Windows 上，你可能按 [Shift] 或 [Ctrl + 空格] 切换中英文。Mac 自带的拼音输入法，最顺手的是：轻按一下 [大写锁定] 键。',task:'很多 Mac 键盘的大写锁定键上直接印着「中/英」。看完点「继续」。'},
+      {t:'来真的！先切到中文，在框里打出「苹果」。',task:'切到中文（菜单栏显示「拼」），打出：苹果',target:'苹果'},
+      {t:'很好！现在轻按一下 [大写锁定] 切到英文，打出 Mac。',task:'切到英文（菜单栏显示「A」），打出：Mac',target:'Mac'},
+      {t:'如果轻按大写锁定没反应，去 系统设置 › 键盘 › 文本输入，打开「使用大写锁定键切换 ABC 输入法」。',task:'那想打一串大写字母怎么办？长按大写锁定，等键上的小灯亮起来就行。看完点「继续」。'}
+    ];
+    let i=0;
+    const ime=$('#ime');ime.onclick=()=>{ime.textContent=ime.textContent==='拼'?'A':'拼';SFX.pop();if(S[i].ime&&!onNext){$('#task').className='task ok';$('#task').textContent='✔ 就是这样！真正打字时，用大写锁定键切换会更快。';showNext(adv);}};
+    function adv(){i++;if(i<S.length)show();else{say('输入法认识完啦！接下来跟着邮差去送信，门牌上有中文也有英文。');showNext(part2,'去送信');}}
+    function show(){
+      const s=S[i];say(s.t);const tk=$('#task');tk.className='task';tk.innerHTML=kbd(s.task);
+      const tb=$('#tb');
+      if(s.target){tb.hidden=false;tb.disabled=false;tb.value='';const fresh=tb.cloneNode(true);tb.replaceWith(fresh);
+        typer(fresh,s.target,()=>{SFX.ok();ime.textContent=isEn(s.target)?'A':'拼';tk.className='task ok';tk.textContent='✔ 打对了！';showNext(adv);},
+          k=>{hints++;say(k==='en'?'你现在是中文输入法哦。轻按一下 [大写锁定]，菜单栏变成「A」，再打英文。':'你现在是英文模式。轻按一下 [大写锁定] 切回中文，用拼音 pingguo 打。');});}
+      else{tb.hidden=true;if(!s.ime)showNext(adv);}
+    }
+    H={key:e=>{enterNext(e);}};
+    show();
+  }
+
+  /* ---- part 2: postman ---- */
+  function part2(){
+    setPart(1);
+    const W=['你好','Hello','访达','Finder','触控板','iPhone','苹果镇','Safari'];
+    const roofs=['#4fa83a','#fdb827','#f5821f','#e03a3e','#963d97','#009ddc','#ff6fa5','#2d3a8c'];
+    main.innerHTML=`<div class="street" id="st"><div class="houses">${W.map((w,k)=>`<div class="hs3 wait" data-k="${k}"><span class="door">${w}<em>${isEn(w)?'英':'中'}</em></span>${spr('h3'+k,HOUSE,{k:INK,r:roofs[k],w:'#fffdf7',b:'#9edcf5',d:'#8a5a2b'},3)}</div>`).join('')}</div>
+      <div class="road"><div class="postman" id="pm" style="left:${100/16}%">${person('post',{c:'#2f8f3a',p:'#2d3a8c',h:'#3b2a1a'},3)}<span class="bag" id="bag">✉ ${W.length}</span></div></div></div>
+      <div class="task" id="task"></div><input class="typebox" id="tb" autocomplete="off" spellcheck="false" placeholder="在这里打出门牌上的字">`;
+    say('我是邮差！帮我把信送到每一户。门牌上写着名字，你把它打出来，信就送到了。','门牌右上角标着「中」或「英」，先切好输入法再打');
+    const hs=[...main.querySelectorAll('.hs3')];
+    let wi=0;
+    function ask(){
+      if(wi>=W.length){$('#task').className='task ok';$('#task').textContent='✔ 整条街的信都送到了！';say('整条街都送完啦！最后去邮局贴一枚表情邮票。');showNext(part3,'去贴邮票');return;}
+      const w=W[wi];hs.forEach((h,k)=>h.className='hs3'+(k<wi?' done':k===wi?' cur':' wait'));
+      $('#pm').style.left=((wi+.5)/W.length*100)+'%';SFX.step();
+      const old=$('#tb');const tb=old.cloneNode(true);tb.value='';tb.disabled=false;old.replaceWith(tb);
+      $('#task').className='task';$('#task').innerHTML=kbd(`第 ${wi+1} 户：${isEn(w)?'英文':'中文'}「${w}」${isEn(w)?'　需要英文模式「A」':'　需要中文模式「拼」'}`);
+      typer(tb,w,()=>{
+          SFX.ok();tone(1320,.06,'square',.03,.12);
+          const st=$('#st'),r=st.getBoundingClientRect(),d=hs[wi].querySelector('.door').getBoundingClientRect(),p=$('#pm').getBoundingClientRect();
+          const f=document.createElement('span');f.className='flyletter';f.textContent='✉';f.style.left=(p.left-r.left+p.width/2-10)+'px';f.style.top=(p.top-r.top)+'px';st.appendChild(f);
+          f.animate([{transform:'translate(0,0)'},{transform:`translate(${(d.left+d.width/2)-(p.left+p.width/2)}px,${d.top-p.top-10}px) scale(.6)`,opacity:.2}],{duration:500,easing:'ease-in',fill:'forwards'});
+          later(()=>f.remove(),520);
+          wi++;$('#bag').textContent='✉ '+(W.length-wi);say(['送到啦！','真棒！','又一户！','越来越快了！'][wi%4]);later(ask,650);},
+        k=>{miss++;SFX.bad();shake();say(k==='en'?`这户是英文名。你现在在中文模式，轻按 [大写锁定] 切到「A」再打。`:`这户是中文名。轻按 [大写锁定] 切回「拼」，用拼音打。`);});
+    }
+    H={key:e=>{enterNext(e);}};
+    ask();
+  }
+
+  /* ---- part 3: emoji stamps ---- */
+  function part3(){
+    setPart(2);
+    const P=['给奶奶','给好朋友','给自己'];
+    main.innerHTML=`<div class="cards3">${P.map((t,k)=>`<div class="pcard${k?'':' cur'}" data-k="${k}">明信片<br>${t}<span class="stampbox">?</span></div>`).join('')}</div>
+      <div id="kb" style="width:100%"></div><div class="task" id="task">${kbd('拼出打开「表情与符号」的快捷键（Windows 上是 [Win + .]）')}</div>`;
+    say('寄明信片要贴邮票！我们用表情当邮票。Windows 上按 [Win + .] 打开表情面板，Mac 上要按哪几个键？','这个快捷键会被系统抢走，网页检测不到，所以在下面的键盘上拼出来');
+    keyBuilder($('#kb'),['fn','ctrl','alt','meta','shift','space','e'],[['ctrl','meta','space'],['fn','e']],
+      p=>{const fn=p.includes('fn');say(fn?'对！按一下 🌐 fn + E 也能打开表情面板。另一个是 ⌃ Control + ⌘ Command + 空格。':'对！⌃ Control + ⌘ Command + 空格 打开「表情与符号」。按 🌐 fn + E 也行。','面板出来了，给每张明信片挑一个表情邮票，随便挑！');later(stamps,700);},
+      p=>{miss++;say(kbWrong(p,['ctrl','meta','space'],'⌃ + ⌘ + 空格'));});
+    function stamps(){
+      const E=['🍎','😀','🎉','🐱','🌸','⭐','💌','🍜','🚀','🎵','🐼','☀️'];
+      $('#kb').innerHTML=`<div style="display:flex;justify-content:center"><div class="emoji"><h6>表情与符号</h6>${E.map(x=>`<button>${x}</button>`).join('')}</div></div>`;
+      $('#task').className='task';$('#task').textContent='点一个表情，贴到亮着的明信片上';
+      let pi=0;const cs=[...main.querySelectorAll('.pcard')];
+      $('#kb').querySelectorAll('.emoji button').forEach(b=>b.onclick=()=>{
+        if(pi>=cs.length)return;const c=cs[pi];c.querySelector('.stampbox').textContent=b.textContent;c.classList.add('got');c.classList.remove('cur');SFX.ok();pi++;
+        if(pi<cs.length){cs[pi].classList.add('cur');say(['好可爱的邮票！','再来一张！'][pi-1]);}
+        else{$('#task').className='task ok';$('#task').textContent='✔ 三张明信片都贴好邮票寄出去了！';say('都寄出去啦！以后聊天想发表情，就用这个面板。');showNext(finish,'看成绩');}
+      });
+    }
+    H={key:e=>{enterNext(e);}};
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[3]=Math.max(state.stars[3]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(3,n.pal,6)}<h2>第3关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！中英文切换难不倒你。':'提醒 '+(miss+hints)+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap" style="grid-template-columns:minmax(0,1fr)">${['切换中英文：轻按 [大写锁定]','锁定大写：长按 [大写锁定]','表情符号：⌃ + ⌘ + 空格（或 [fn] + E）','添加输入法：系统设置 › 键盘 › 文本输入'].map(x=>`<span>${kbd(x)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：删除的学问 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">免费</span><h3>微信输入法 / 搜狗输入法</h3><p>词库大、能多设备同步，还支持用 Shift 切换中英文，和 Windows 上的习惯一样。装好后记得去「文本输入」里添加。</p><p class="hint">输入法阿姨：「下一站去找橡皮擦工匠，学学怎么删字。」</p></div></div>`;
+    $('#again').onclick=level3;$('#m').onclick=level4;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level4();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 4 ===== */
+function makeEditor(box,text,caret,red){
+  const ed={text,caret,hist:[],ops:0,red};
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  ed.render=()=>{
+    let t=ed.text,html='';
+    const r=ed.red&&t.slice(ed.red[0],ed.red[0]+ed.red[1].length)===ed.red[1]?ed.red:null;
+    for(let i=0;i<=t.length;i++){
+      if(i===ed.caret)html+='<i class="caret"></i>';
+      if(i<t.length){const ch=esc(t[i])===' '?'&nbsp;':esc(t[i]);html+=r&&i>=r[0]&&i<r[0]+r[1].length?`<mark>${ch}</mark>`:ch;}
+    }
+    box.innerHTML=html||'<i class="caret"></i><span class="hint">（空了）</span>';
+  };
+  const push=()=>ed.hist.push([ed.text,ed.caret]);
+  const wordLeft=i=>{let j=i;while(j>0&&ed.text[j-1]===' ')j--;while(j>0&&ed.text[j-1]!==' ')j--;return j;};
+  const wordRight=i=>{let j=i;while(j<ed.text.length&&ed.text[j]===' ')j++;while(j<ed.text.length&&ed.text[j]!==' ')j++;return j;};
+  /* returns a name for what happened, or null */
+  ed.key=e=>{
+    const t=ed.text,c=ed.caret;
+    if(e.key==='Backspace'){e.preventDefault();if(!c&&!e.metaKey)return 'edge';push();ed.ops++;
+      if(e.metaKey){ed.text=t.slice(c);ed.caret=0;return 'line';}
+      if(e.altKey){const j=wordLeft(c);ed.text=t.slice(0,j)+t.slice(c);ed.caret=j;return 'word';}
+      ed.text=t.slice(0,c-1)+t.slice(c);ed.caret=c-1;return 'left';}
+    if(e.key==='Delete'){e.preventDefault();if(c>=t.length)return 'edge';push();ed.ops++;
+      if(e.altKey){const j=wordRight(c);ed.text=t.slice(0,c)+t.slice(j);return 'wordr';}
+      ed.text=t.slice(0,c)+t.slice(c+1);return 'right';}
+    if(e.key==='ArrowLeft'){e.preventDefault();ed.caret=e.metaKey?0:e.altKey?wordLeft(c):Math.max(0,c-1);return 'move';}
+    if(e.key==='ArrowRight'){e.preventDefault();ed.caret=e.metaKey?t.length:e.altKey?wordRight(c):Math.min(t.length,c+1);return 'move';}
+    if(e.metaKey&&e.code==='KeyZ'){e.preventDefault();const h=ed.hist.pop();if(h){[ed.text,ed.caret]=h;return 'undo';}return null;}
+    if(!e.metaKey&&!e.ctrlKey&&e.key.length===1){e.preventDefault();return 'type';}
+    if(e.ctrlKey&&e.key==='Backspace')return null;
+    return null;
+  };
+  ed.render();
+  return ed;
+}
+function level4(){
+  stop();clearTimers();
+  const n=NPC[4];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第4关 · 删除的学问</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识删除键</span><span>② 花坛除草</span><span>③ 垃圾桶投篮</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(4,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><span class="hint" id="foot"></span></div>`;
+  $('#foot').innerHTML=kbd('Mac 的 [delete] = Windows 的 [Backspace]（往左删）；[fn] + [delete] = Windows 的 [Delete]（往右删）');
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+  const KEYNAME={left:'[delete]',right:'[fn] + [delete]',word:'⌥ + [delete]',line:'⌘ + [delete]'};
+
+  /* ---- part 1 ---- */
+  function part1(){
+    setPart(0);
+    main.innerHTML=`<div class="kbwrap" style="max-width:620px">
+      <div class="kbrow"><div class="os">Windows<small>以前</small></div><div class="keys"><div class="key w">Backspace<em>往左删</em></div><div class="key w">Delete<em>往右删</em></div></div></div>
+      <div class="kbrow"><div class="os">Mac<small>现在</small></div><div class="keys"><div class="key">delete<em>往左删</em></div><div class="key">fn + delete<em>往右删</em></div></div></div></div>
+      <div class="editor" id="ed"></div><div class="task" id="task"></div><span class="hint">${kbd('这里的文字框按 ← → 可以移动光标，按错了可以按 ⌘ + Z 撤销')}</span>`;
+    const S=[
+      {t:'我是橡皮擦工匠！在 Mac 上删字有个大坑：Mac 右上角的 [delete] 键，其实是 Windows 的 [Backspace]，删光标左边的字。',task:'把末尾多出来的一个「!」删掉：按 [delete]',text:'Hello Mac!!',caret:11,red:[10,'!'],expect:'Hello Mac!',want:'left'},
+      {t:'那 Windows 的 [Delete]（往右删）呢？Mac 上要按住 [fn] 再按 [delete]。',task:'光标在 X 前面，把 X 往右删掉：按 [fn] + [delete]',text:'苹果X电脑',caret:2,red:[2,'X'],expect:'苹果电脑',want:'right'},
+      {t:'省力技巧一：⌥ Option + [delete] 一次删掉一个单词，就像 Windows 的 [Ctrl + Backspace]。',task:'一下删掉单词 Windows：按 ⌥ + [delete]',text:'I love Mac Windows',caret:18,red:[11,'Windows'],expect:'I love Mac ',want:'word'},
+      {t:'省力技巧二：⌘ Command + [delete] 删掉光标前面的一整行。',task:'这行全写错了，一键清空：按 ⌘ + [delete]',text:'这一整行都写错了',caret:8,red:[0,'这一整行都写错了'],expect:'',want:'line'}
+    ];
+    let i=0,ed;
+    function show(){const s=S[i];say(s.t);ed=makeEditor($('#ed'),s.text,s.caret,s.red);const tk=$('#task');tk.className='task';tk.innerHTML=kbd(s.task);}
+    H={key:e=>{
+      if(enterNext(e))return;if(onNext||isModKey(e))return;
+      const s=S[i],r=ed.key(e);if(!r||r==='move'){ed.render();return;}
+      if(r==='type'){say('这一关只练删除，不用打字哦。');return;}
+      if(r==='undo'){ed.render();say('撤销成功！⌘ + Z 在哪里都好用。');return;}
+      if(r==='edge'){say('光标那一边已经没有字了，换个方向试试。');return;}
+      ed.render();
+      if(ed.text===s.expect&&r===s.want){SFX.ok();const tk=$('#task');tk.className='task ok';tk.innerHTML=kbd(`✔ 删好了！${KEYNAME[r]} ${{left:'往左删一个字',right:'往右删一个字',word:'删一个单词',line:'删到行首'}[r]}`);showNext(()=>{i++;if(i<S.length)show();else{say('四种删法都会了！接下来去花坛帮我除草。');showNext(part2,'去除草');}});}
+      else{miss++;SFX.bad();shake();say(`这次按的是 ${KEYNAME[r]||'别的键'}，结果不太对。已经帮你复原，再试一次：${s.task.split('：')[1]}`);later(()=>{ed.text=s.text;ed.caret=s.caret;ed.render();},500);}
+    }};
+    show();
+  }
+
+  /* ---- part 2: fix the letter ---- */
+  function part2(){
+    setPart(1);
+    const L=[
+      {text:'今天天气真好好',caret:7,red:[6,'好'],expect:'今天天气真好',best:1,tip:'[delete]'},
+      {text:'欢迎来到XX苹果镇',caret:4,red:[4,'XX'],expect:'欢迎来到苹果镇',best:2,tip:'[fn] + [delete] 按两下'},
+      {text:'我用的是 Mac Windows',caret:16,red:[9,'Windows'],expect:'我用的是 Mac ',best:1,tip:'⌥ + [delete]'},
+      {text:'我想买一台 MacBookk',caret:13,red:[12,'k'],expect:'我想买一台 MacBook',best:1,tip:'[delete]'},
+      {text:'这句话完全写错了删掉重写',caret:12,red:[0,'这句话完全写错了删掉重写'],expect:'',best:1,tip:'⌘ + [delete]'}
+    ];
+    main.innerHTML=`<div class="letter bed"><h5>🌱 花坛除草：绿色波浪线的字就是杂草</h5><div id="lines"></div></div><div class="task" id="task"></div>
+      <span class="hint">${kbd('用什么方法删都行。删多了按 ⌘ + Z 撤销。一步到位有额外奖励！')}</span>`;
+    say('花坛里长了杂草！每一行里绿色波浪线的字就是杂草，把它们删掉。用你喜欢的删法，按键越少越好，一步到位会开出小花。');
+    $('#lines').innerHTML=L.map((l,k)=>`<div class="line" id="ln${k}"></div>`).join('');
+    L.forEach((l,k)=>{const b=$('#ln'+k);b.textContent=l.text;});
+    let li=0,ed=null,tipT=null;
+    function go(){
+      if(li>=L.length){$('#task').className='task ok';$('#task').textContent='✔ 杂草全拔光了！';say('花坛干净了！最后去「访达」的桌面玩垃圾桶投篮，学学怎么删文件。');showNext(part3,'去投篮');return;}
+      const l=L[li];document.querySelectorAll('.letter .line').forEach((x,k)=>x.classList.toggle('cur',k===li));
+      ed=makeEditor($('#ln'+li),l.text,l.caret,l.red);
+      $('#task').className='task';$('#task').innerHTML=`第 ${li+1} 行：拔掉杂草「${l.red[1].length>8?l.red[1].slice(0,6)+'…':l.red[1]}」　标准 ${l.best} 下`;
+      clearTimeout(tipT);tipT=later(()=>{hints++;say(`小提示：这里可以用 ${l.tip}。`);},12000);
+    }
+    H={key:e=>{
+      if(enterNext(e))return;if(onNext||!ed||isModKey(e))return;
+      const l=L[li],r=ed.key(e);if(!r)return;ed.render();
+      if(r==='type'){say('这一关只练删除，不用打字哦。');return;}
+      if(r==='edge'){say('光标那一边没有字了，看看要往左删还是往右删？');return;}
+      if(r==='undo'||r==='move')return;
+      if(ed.text===l.expect){clearTimeout(tipT);const best=ed.ops<=l.best;SFX.ok();if(best)tone(1568,.08,'square',.03,.1);
+        $('#ln'+li).classList.add('fixed');ed=null;
+        say(best?`一步到位，开出一朵小花！`:`拔干净了！其实用 ${l.tip} 会更快。`);if(!best)miss++;
+        li++;later(go,700);return;}
+      const sub=(a,b)=>{let j=0;for(const ch of b){if(ch===a[j])j++;}return j===a.length;};
+      if(!sub(l.expect,ed.text)){miss++;SFX.bad();shake();say('哎呀，把花也拔掉了！按 ⌘ + Z 撤销一步，再试试。');}
+    }};
+    go();
+  }
+
+  /* ---- part 3: trash basketball (Finder deleting) ---- */
+  function part3(){
+    setPart(2);
+    const F=[['旧照片.jpg','JPG'],['广告.pdf','PDF'],['草稿.txt','TXT'],['安装包.dmg','DMG'],['超大视频.mov','MOV'],['作业.docx','DOC']];
+    const S=[
+      {f:0,want:'trash',t:'这里是「访达」的桌面，像 Windows 的资源管理器。Windows 上选中文件按 [Delete] 就进回收站；Mac 上要按 ⌘ Command + [delete]。',task:'点一下「旧照片.jpg」选中它，再按 ⌘ + [delete] 投进废纸篓'},
+      {f:1,want:'trash',t:'进球！再来一个。',task:'把「广告.pdf」也投进废纸篓'},
+      {f:2,want:'trash',t:'手感不错！',task:'把「草稿.txt」投进废纸篓'},
+      {f:2,want:'undo',t:'哎呀，等等！草稿还要用！别慌，刚扔掉的文件，按 ⌘ Command + Z 就能捡回来。',task:'按 ⌘ + Z 把「草稿.txt」捡回来'},
+      {f:3,want:'trash',t:'App 装好以后，安装包就没用了，扔掉吧。',task:'把「安装包.dmg」投进废纸篓'},
+      {f:4,want:'perm',t:'这个视频太大，不想进废纸篓占地方。像 Windows 的 [Shift + Delete] 那样直接永久删除：⌥ Option + ⌘ Command + [delete]。',task:'选中「超大视频.mov」，按 ⌥ + ⌘ + [delete] 永久删除（找不回来哦）'},
+      {f:-1,want:'empty',t:'最后，把废纸篓清空。Windows 上是右键回收站，Mac 上可以按 ⇧ Shift + ⌘ Command + [delete]。',task:'按 ⇧ + ⌘ + [delete] 清倒废纸篓'}
+    ];
+    main.innerHTML=`<div class="desk" id="desk"><div class="mbar"><b>访达</b><span>文件</span><span>编辑</span><span>显示</span></div>
+      ${F.map(([n,x],k)=>`<button class="file" data-k="${k}"><span class="doc">${x}</span><span class="lbl">${n}</span></button>`).join('')}
+      <div class="trash" id="trash">${spr('trash',TRASH,{k:INK,g:'#c9c3b4',d:'#8f8878',w:'#fff'},5)}<span>废纸篓</span><span class="cnt" id="tc">0</span></div></div>
+      <div class="task" id="task"></div>`;
+    const files=[...main.querySelectorAll('.file')],desk=$('#desk'),trashEl=$('#trash');
+    let si=0,sel=-1,inTrash=[],goal=0,busy=false;
+    const setSel=k=>{sel=k;files.forEach((f,j)=>f.classList.toggle('sel',j===k));};
+    files.forEach((f,k)=>f.onclick=()=>{if(f.classList.contains('gone'))return;setSel(k);SFX.pop();});
+    desk.addEventListener('click',e=>{if(e.target===desk)setSel(-1);});
+    const tc=()=>{$('#tc').textContent=inTrash.length;};
+    function fly(k,back){
+      const fe=files[k],r=desk.getBoundingClientRect(),a=fe.querySelector('.doc').getBoundingClientRect(),b=trashEl.querySelector('img').getBoundingClientRect();
+      const g=document.createElement('div');g.className='flyfile';g.innerHTML=fe.querySelector('.doc').outerHTML;desk.appendChild(g);
+      const sx=a.left-r.left,sy=a.top-r.top,dx=b.left-a.left+10,dy=b.top-a.top-10;g.style.left=sx+'px';g.style.top=sy+'px';
+      const K=[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.5}px,${Math.min(dy,0)-40}px) rotate(200deg)`},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(.35)`}];
+      if(back)K.reverse();
+      g.animate(K,{duration:650,easing:'ease-in-out',fill:'forwards'});
+      if(!back)fe.classList.add('gone');
+      later(()=>{g.remove();if(back)fe.classList.remove('gone');trashEl.classList.remove('bump');void trashEl.offsetWidth;trashEl.classList.add('bump');},660);
+    }
+    function boom(txt,el){const r=desk.getBoundingClientRect(),a=el.getBoundingClientRect();const p=document.createElement('span');p.className='boom';p.textContent=txt;p.style.left=(a.left-r.left)+'px';p.style.top=(a.top-r.top)+'px';desk.appendChild(p);later(()=>p.remove(),900);}
+    function show(){
+      if(si>=S.length)return finish();
+      busy=false;const s=S[si];say(s.t);const t=$('#task');t.className='task';t.innerHTML=kbd(s.task);
+      if(s.want==='undo')setSel(-1);
+    }
+    function done(msg){busy=true;SFX.ok();const t=$('#task');t.className='task ok';t.innerHTML=kbd('✔ '+msg);si++;later(show,1100);}
+    H={key:e=>{
+      if(enterNext(e))return;if(isModKey(e)||e.repeat)return;
+      if(busy){if(e.metaKey)e.preventDefault();return;}
+      const s=S[si];if(!s)return;
+      if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();
+      const bs=e.key==='Backspace',del=e.key==='Delete';
+      if(s.want==='undo'){
+        if(e.metaKey&&e.code==='KeyZ'&&!e.shiftKey){const k=inTrash.pop();tc();fly(k,true);setSel(k);return done('捡回来了！⌘ + Z 在访达里也能撤销。');}
+        if(e.ctrlKey&&e.code==='KeyZ'){miss++;SFX.bad();shake();say('又是 Windows 的 [Ctrl] 习惯！撤销是 ⌘ Command + Z。');}
+        return;
+      }
+      if(!bs&&!del)return;
+      if(del){miss++;SFX.bad();shake();say('这是 [fn] + [delete]，往右删字用的。扔文件要按 ⌘ Command + [delete]。');return;}
+      if(s.want==='empty'){
+        if(bs&&e.metaKey&&e.shiftKey){inTrash=[];tc();boom('清空!',trashEl);tone(220,.3,'sawtooth',.03);return done('废纸篓清空了！也可以在程序坞里右键废纸篓，选「清倒废纸篓」。');}
+        miss++;SFX.bad();shake();say('清倒废纸篓要按三个键：⇧ Shift + ⌘ Command + [delete]。');return;
+      }
+      if(sel<0){say('先用鼠标点一下要扔的文件，选中它（文件会变蓝）。');SFX.bad();return;}
+      if(sel!==s.f){miss++;SFX.bad();shake();say(`选错文件啦！这次要扔的是「${F[s.f][0]}」，先点一下它。`);return;}
+      if(!e.metaKey){miss++;SFX.bad();shake();say(e.ctrlKey?'这是 ⌃ Control！Windows 的 [Ctrl] 在 Mac 上是 ⌘ Command。':'在访达里，单按 [delete] 没反应哦。要按住 ⌘ Command 再按 [delete]。');return;}
+      if(s.want==='perm'){
+        if(e.altKey){const k=sel;setSel(-1);files[k].classList.add('gone');boom('永久删除!',files[k]);tone(140,.25,'sawtooth',.04);return done('永久删除了！这个按法不进废纸篓，删了就找不回来，要小心用。');}
+        miss++;SFX.bad();shake();say('这样会进废纸篓。永久删除还要加上 ⌥ Option：⌥ + ⌘ + [delete]。');return;
+      }
+      if(e.altKey||e.shiftKey){say('这次只要普通地扔进废纸篓：⌘ + [delete] 就够了。');return;}
+      const k=sel;setSel(-1);inTrash.push(k);tc();fly(k);goal++;later(()=>boom(goal>2?'SWISH!':'进球!',trashEl),600);
+      SFX.bonk();done(['进球！⌘ + [delete] = 扔进废纸篓。','又进了！','三分球！','好球！'][Math.min(goal-1,3)]);
+    }};
+    show();
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[4]=Math.max(state.stars[4]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(4,n.pal,6)}<h2>第4关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！删字删文件都难不倒你。':'提醒 '+(miss+hints)+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap" style="grid-template-columns:minmax(0,1fr)">${['往左删：[delete]','往右删：[fn] + [delete]','删一个词：⌥ + [delete]','删到行首：⌘ + [delete]','访达扔废纸篓：⌘ + [delete]','永久删除：⌥ + ⌘ + [delete]'].map(x=>`<span>${kbd(x)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：光标跳跃 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">Mac 自带 · 免费</span><h3>文本替换</h3><p>在 系统设置 › 键盘 › 文本替换 里加一条，比如打「yx」自动变成你的邮箱地址。所有 App 里都能用，打错字的机会也少了。</p><p class="hint">橡皮擦工匠：「下一站去找光标骑手，学学怎么让光标飞起来。」</p></div></div>`;
+    $('#again').onclick=level4;$('#m').onclick=level5;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level5();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 5 ===== */
+function makeTrack(box,lines,r,c){
+  const tk={lines,r,c,anchor:null,steps:0,target:null};
+  const esc=s=>s.replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
+  tk.render=()=>{
+    box.innerHTML=tk.lines.map((ln,ri)=>{let h='';
+      for(let i=0;i<=ln.length;i++){
+        if(tk.target&&tk.target[0]===ri&&tk.target[1]===i)h+='<i class="flag"></i>';
+        if(ri===tk.r&&i===tk.c)h+='<i class="caret horse"></i>';
+        if(i<ln.length){const ch=ln[i]===' '?'&nbsp;':esc(ln[i]);const sel=tk.anchor!==null&&ri===tk.r&&i>=Math.min(tk.anchor,tk.c)&&i<Math.max(tk.anchor,tk.c);const pt=(tk.paints||[]).find(p=>p[0]===ri&&i>=p[1]&&i<p[2]);const wt=tk.want&&tk.want[0]===ri&&i>=tk.want[1]&&i<tk.want[2];
+          h+=sel||pt||wt?`<span class="${sel?'selx':''}${wt?' want':''}"${pt&&!sel?` style="background:${pt[3]}"`:''}>${ch}</span>`:ch;}
+      }return `<div class="tline">${h||'&nbsp;'}</div>`;}).join('');
+  };
+  const L=()=>tk.lines[tk.r];
+  const wl=c=>{const s=L();let j=c;while(j>0&&s[j-1]===' ')j--;while(j>0&&s[j-1]!==' ')j--;return j;};
+  const wr=c=>{const s=L();let j=c;while(j<s.length&&s[j]===' ')j++;while(j<s.length&&s[j]!==' ')j++;return j;};
+  tk.key=e=>{
+    const k=e.key,last=tk.lines.length-1;let name=null;
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(k))return null;
+    e.preventDefault();
+    const before=tk.c;
+    if(k==='ArrowLeft'){if(e.metaKey){tk.c=0;name='⌘←';}else if(e.altKey){tk.c=wl(tk.c);name='⌥←';}else{tk.c=Math.max(0,tk.c-1);name='←';}}
+    if(k==='ArrowRight'){if(e.metaKey){tk.c=L().length;name='⌘→';}else if(e.altKey){tk.c=wr(tk.c);name='⌥→';}else{tk.c=Math.min(L().length,tk.c+1);name='→';}}
+    if(k==='ArrowUp'){if(e.metaKey){tk.r=0;tk.c=0;name='⌘↑';}else{tk.r=Math.max(0,tk.r-1);tk.c=Math.min(tk.c,L().length);name='↑';}}
+    if(k==='ArrowDown'){if(e.metaKey){tk.r=last;tk.c=L().length;name='⌘↓';}else{tk.r=Math.min(last,tk.r+1);tk.c=Math.min(tk.c,L().length);name='↓';}}
+    if(k==='PageDown'){tk.r=last;tk.c=L().length;name='fn↓';}
+    if(k==='PageUp'){tk.r=0;tk.c=0;name='fn↑';}
+    if(k==='Home'||k==='End')name='home';
+    if(e.shiftKey&&name&&name!=='home'){if(tk.anchor===null)tk.anchor=before;name='⇧'+name;}else tk.anchor=null;
+    tk.steps++;return name;
+  };
+  tk.render();return tk;
+}
+function level5(){
+  stop();clearTimers();
+  const n=NPC[5];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第5关 · 光标跳跃</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识跳跃键</span><span>② 光标捉虫</span><span>③ 选字涂色</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(5,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><span class="hint" id="foot"></span></div>`;
+  $('#foot').innerHTML=kbd('⌘ + ← → 跳到行首行尾　⌥ + ← → 按单词跳　⌘ + ↑ ↓ 跳到全文开头结尾');
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+
+  /* ---- part 1 ---- */
+  function part1(){
+    setPart(0);
+    main.innerHTML=`<div class="kbwrap" style="max-width:640px">
+      <div class="kbrow"><div class="os">Windows<small>以前</small></div><div class="keys"><div class="key w">Home<em>行首</em></div><div class="key w">End<em>行尾</em></div><div class="key w">Ctrl + ←<em>按词跳</em></div><div class="key w">Ctrl + End<em>全文结尾</em></div></div></div>
+      <div class="kbrow"><div class="os">Mac<small>现在</small></div><div class="keys"><div class="key">⌘ + ←<em>行首</em></div><div class="key">⌘ + →<em>行尾</em></div><div class="key">⌥ + ←<em>按词跳</em></div><div class="key">⌘ + ↓<em>全文结尾</em></div></div></div></div>
+      <div class="track" id="trk"></div><div class="task" id="task"></div>`;
+    const S=[
+      {t:'吁！我是光标骑手。Mac 键盘没有 [Home] 和 [End] 键，但用 ⌘ Command 加方向键，跑得一样快。',task:'光标在行尾。按 ⌘ + ← 跳到行首（就是 Windows 的 [Home]）',lines:['Hello from Apple Town'],r:0,c:21,want:'⌘←',ok:t=>t.c===0},
+      {t:'反过来，⌘ + → 就是 Windows 的 [End]。',task:'按 ⌘ + → 跳到行尾',lines:['Hello from Apple Town'],r:0,c:0,want:'⌘→',ok:t=>t.c===21},
+      {t:'想一个单词一个单词地跳？Windows 用 [Ctrl + ←]，Mac 用 ⌥ Option + ←。',task:'按 ⌥ + ← 往回跳一个单词，停到 Town 前面',lines:['Hello from Apple Town'],r:0,c:21,want:'⌥←',ok:t=>t.c===17},
+      {t:'文章很长的时候，⌘ + ↓ 一下跳到全文最后，就像 Windows 的 [Ctrl + End]。',task:'光标在第一行。按 ⌘ + ↓ 跳到全文最后',lines:['第一行：苹果镇欢迎你','第二行：光标从这里出发','第三行：终点在这一行最后'],r:0,c:3,want:'⌘↓',ok:t=>t.r===2&&t.c===12},
+      {t:'再加上 ⇧ Shift，就变成「边跳边选中」，就像 Windows 的 [Shift + Home]。',task:'按 ⇧ + ⌘ + ← 选中光标前面的整句',lines:['把这整句话都选中'],r:0,c:8,want:'⇧⌘←',ok:t=>t.c===0&&t.anchor===8}
+    ];
+    let i=0,tk;
+    function show(){const s=S[i];say(s.t);tk=makeTrack($('#trk'),s.lines,s.r,s.c);const t=$('#task');t.className='task';t.innerHTML=kbd(s.task);}
+    H={key:e=>{
+      if(enterNext(e))return;if(onNext||isModKey(e))return;
+      const s=S[i],nm=tk.key(e);if(!nm){if(e.metaKey||e.altKey||e.ctrlKey)e.preventDefault();return;}
+      tk.render();
+      if(nm==='home'){say('Mac 键盘上没有 [Home] 和 [End] 哦，试试 ⌘ + 方向键。');return;}
+      if(nm===s.want&&s.ok(tk)){SFX.ok();const t=$('#task');t.className='task ok';t.innerHTML='✔ 跳过去了！';showNext(()=>{i++;if(i<S.length)show();else{say('跳跃本领学会了！文字里爬进来几只小虫，我们用光标去捉。');showNext(part2,'去捉虫');}});}
+      else{miss++;SFX.bad();shake();say(e.ctrlKey?'这是 Windows 的 [Ctrl] 习惯！Mac 上按词跳用 ⌥ Option，跳行首行尾用 ⌘ Command。':`你按的是 ${nm}，位置不对。已经帮你放回去，再试一次。`);later(()=>{tk.r=s.r;tk.c=s.c;tk.anchor=null;tk.render();},500);}
+    }};
+    show();
+  }
+
+  /* ---- part 2: caret race ---- */
+  function part2(){
+    setPart(1);
+    const lines=['Welcome to Apple Town','The horse runs fast','Press keys to jump'];
+    const T=[{p:[0,21],par:1,tip:'⌘ + →'},{p:[0,0],par:1,tip:'⌘ + ←'},{p:[0,10],par:2,tip:'⌥ + → 按两下'},{p:[2,18],par:1,tip:'⌘ + ↓'},{p:[2,14],par:1,tip:'⌥ + ←'},{p:[0,0],par:1,tip:'⌘ + ↑'},{p:[1,0],par:1,tip:'↓'},{p:[1,19],par:1,tip:'⌘ + →'}];
+    main.innerHTML=`<div class="raceinfo"><span>小虫 <b id="ti">1 / ${T.length}</b></span><span>这只虫标准 <b id="par"></b> 步</span><span>你用了 <b id="used">0</b> 步</span></div>
+      <div class="track big" id="trk"></div><div class="task" id="task">把光标移到小虫 🐞 那里就能抓住它。步数越少越好，不限时。</div>`;
+    say('看到小瓢虫了吗？把光标移到它那里就能抓住。只按 ← → 也能到，用上跳跃键会快很多！');
+    const tk=makeTrack($('#trk'),lines,0,0);
+    let ti=0,stepsHere=0,tipT=null;
+    function setT(){
+      if(ti>=T.length){tk.target=null;tk.render();$('#task').className='task ok';$('#task').textContent='✔ 小虫全抓到了！';say('一只都没跑掉！最后来玩涂色：加上 ⇧ Shift，光标走过的地方就会被选中。');showNext(part3,'去涂色');return;}
+      const t=T[ti];tk.target=t.p;tk.render();stepsHere=0;$('#ti').textContent=(ti+1)+' / '+T.length;$('#par').textContent=t.par;$('#used').textContent=0;
+      clearTimeout(tipT);tipT=later(()=>{hints++;say(`小提示：这只虫用 ${t.tip} 最快。`);},14000);
+    }
+    H={key:e=>{
+      if(enterNext(e))return;if(onNext||isModKey(e))return;
+      const nm=tk.key(e);if(!nm){if(e.metaKey||e.altKey||e.ctrlKey)e.preventDefault();return;}
+      tk.anchor=null;
+      if(nm==='home'){say('Mac 键盘没有 [Home] [End]，用 ⌘ + 方向键吧。');tk.render();return;}
+      stepsHere++;$('#used').textContent=stepsHere;tk.render();SFX.pop();
+      const t=T[ti];
+      if(tk.r===t.p[0]&&tk.c===t.p[1]){clearTimeout(tipT);const good=stepsHere<=t.par;SFX.ok();if(!good)miss+= stepsHere>t.par+3?1:0;
+        say(good?['抓到了，一步到位！','漂亮的跳跃！','又抓到一只！'][ti%3]:`抓到了！不过用 ${t.tip} 只要 ${t.par} 步。`);ti++;later(setT,500);}
+      else if(stepsHere===6){say(`慢慢来～ 想想哪个跳跃键能一下到？`);}
+    }};
+    setT();
+  }
+
+  /* ---- part 3: paint by selecting ---- */
+  function part3(){
+    setPart(2);
+    const lines=['The sun is shining bright','Green trees and red apples','Paint them all with joy'];
+    const T=[
+      {r:0,c:4,want:[0,4,7],col:'#ffd84d',tip:'⇧ + ⌥ + →',t:'加上 ⇧ Shift，光标跳到哪里就选中到哪里，像拿刷子涂色。光标停在 sun 前面。',task:'按 ⇧ + ⌥ + → 把 sun 涂成黄色'},
+      {r:1,c:0,want:[1,0,11],col:'#8fdc6f',tip:'⇧ + ⌥ + → 按两下',t:'这次要涂两个单词。按住 ⇧ Shift 和 ⌥ Option 不放，连按两下 →。',task:'把 Green trees 涂成绿色'},
+      {r:1,c:26,want:[1,20,26],col:'#ff8f8f',tip:'⇧ + ⌥ + ←',t:'光标在行尾。往回涂也可以，用 ←。',task:'把 apples 涂成红色'},
+      {r:2,c:0,want:[2,0,23],col:'#ffb3d9',tip:'⇧ + ⌘ + →',t:'一下涂一整行？⌘ Command 跳到行尾，加上 ⇧ Shift 就一路涂过去。像 Windows 的 [Shift + End]。',task:'把第三行整行涂成粉色'},
+      {r:0,c:25,want:[0,0,25],col:'#9ed8ff',tip:'⇧ + ⌘ + ←',t:'最后一笔！像 Windows 的 [Shift + Home]，从行尾往回涂整行。',task:'把第一行整行涂成天蓝色'}
+    ];
+    main.innerHTML=`<div class="raceinfo"><span>颜料 <b id="ti">1 / ${T.length}</b></span><span>${kbd('按错了没关系，松开 ⇧ 按方向键就能重来')}</span></div>
+      <div class="track big" id="trk"></div><div class="task" id="task"></div>`;
+    const tk=makeTrack($('#trk'),lines,0,0);tk.paints=[];
+    let ti=0,tipT=null,busy=false;
+    function setT(){
+      if(ti>=T.length){tk.want=null;tk.anchor=null;tk.render();$('#task').className='task ok';$('#task').textContent='✔ 这幅「文字画」涂好啦！';say('涂得真漂亮！⇧ Shift 加跳跃键，就是 Mac 上最快的选字方法。');showNext(finish,'看成绩');return;}
+      const t=T[ti];busy=false;tk.r=t.r;tk.c=t.c;tk.anchor=null;tk.want=t.want;tk.render();$('#ti').textContent=(ti+1)+' / '+T.length;
+      say(t.t);const k=$('#task');k.className='task';k.innerHTML=kbd(t.task+'（红色虚线框就是要涂的地方）');
+      clearTimeout(tipT);tipT=later(()=>{hints++;say(`小提示：用 ${t.tip}。`);},15000);
+    }
+    H={key:e=>{
+      if(enterNext(e))return;if(onNext||busy||isModKey(e))return;
+      const nm=tk.key(e);if(!nm){if(e.metaKey||e.altKey||e.ctrlKey)e.preventDefault();return;}
+      if(nm==='home'){say('Mac 键盘没有 [Home] [End]，用 ⌘ + 方向键吧。');tk.render();return;}
+      tk.render();SFX.pop();
+      const t=T[ti],[wr,wa,wb]=t.want;
+      if(tk.anchor===null)return;
+      const lo=Math.min(tk.anchor,tk.c),hi=Math.max(tk.anchor,tk.c);
+      if(tk.r===wr&&lo===wa&&hi===wb){clearTimeout(tipT);busy=true;tk.paints.push([wr,wa,wb,t.col]);tk.anchor=null;tk.want=null;tk.render();SFX.ok();
+        const k=$('#task');k.className='task ok';k.innerHTML=kbd(`✔ 涂好了！${t.tip} 选中了这一段`);ti++;later(setT,900);return;}
+      if(tk.r!==wr||lo<wa||hi>wb){miss++;SFX.bad();shake();say(e.ctrlKey?'这是 Windows 的 [Ctrl] 习惯！Mac 上按词跳用 ⌥ Option，到行首行尾用 ⌘ Command。':`涂出框外啦！已经帮你放回起点。试试 ${t.tip}。`);busy=true;later(()=>{tk.r=t.r;tk.c=t.c;tk.anchor=null;tk.render();busy=false;},600);}
+    }};
+    setT();
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[5]=Math.max(state.stars[5]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(5,n.pal,6)}<h2>第5关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！光标在你手里跑得飞快。':'提醒 '+(miss+hints)+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap" style="grid-template-columns:minmax(0,1fr)">${['[Home]：⌘ + ←','[End]：⌘ + →','[Ctrl + ←]：⌥ + ←','[Ctrl + End]：⌘ + ↓','[Page Down]：[fn] + ↓','[Shift + Home]：⇧ + ⌘ + ←','[Shift + Ctrl + →]：⇧ + ⌥ + →'].map(x=>`<span>${kbd(x)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：网页小侦探 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">付费 · 可免费试用</span><h3>PopClip</h3><p>选中一段文字，就会弹出一排小按钮：复制、搜索、翻译一键完成，不用记太多快捷键。</p><p class="hint">光标骑手：「下一站去找触控板侦探，放下键盘歇歇手。」</p></div></div>`;
+    $('#again').onclick=level5;$('#m').onclick=level6;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level6();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 6 ===== */
+const FLOWER=["...rr.rr...","..rrrrrrr..","..rryyyrr..","..rrryrrr..","...rrrrr...",".....g.....","..gg.g.....","...ggg.gg..",".....ggg...",".....g.....","..kkkkkkk..","..kooooook.","...koooook.","...kkkkkk.."];
+const SPROUT=["...........","...........","...........","...........","...........","...........","....g.g....","....ggg....",".....g.....",".....g.....","..kkkkkkk..","..kooooook.","...koooook.","...kkkkkk.."];
+const plant=(grown,sc=6)=>spr('pl'+grown+sc,grown?FLOWER:SPROUT,{r:'#ff6fa5',y:'#fdb827',g:'#3f8f34',k:INK,o:'#c06a2b'},sc);
+/* gesture reader: calls cb('rclick'|'scroll'|'zoomin'|'zoomout') once per gesture */
+function gestures(el,cb,allowScroll){
+  let acc=0,kind=null,fired=false,idle=null;
+  el.addEventListener('contextmenu',e=>{e.preventDefault();cb('rclick',e);});
+  el.addEventListener('wheel',e=>{if(e.ctrlKey||!allowScroll)e.preventDefault();
+    const k=e.ctrlKey?(e.deltaY<0?'zoomin':'zoomout'):'scroll';
+    if(k!==kind){kind=k;acc=0;fired=false;}
+    acc+=Math.abs(e.deltaY);
+    if(!fired&&acc>(e.ctrlKey?8:40)){fired=true;cb(k,e);}
+    clearTimeout(idle);idle=setTimeout(()=>{kind=null;acc=0;fired=false;},260);
+  },{passive:false});
+  let gf=false;
+  el.addEventListener('gesturestart',e=>{e.preventDefault();gf=false;});
+  el.addEventListener('gesturechange',e=>{e.preventDefault();if(gf)return;if(e.scale>1.12){gf=true;cb('zoomin',e);}else if(e.scale<.89){gf=true;cb('zoomout',e);}});
+}
+const GNAME={rclick:'两指点按（右键）',scroll:'两指上下滑',zoomin:'两指张开',zoomout:'两指捏合'};
+function level6(){
+  stop();clearTimers();
+  const n=NPC[6];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第6关 · 网页小侦探</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识触控板</span><span>② 寻找走失的小猫</span><span>③ 藏宝地图</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(6,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><span class="hint" id="foot"></span></div>`;
+  $('#foot').innerHTML=kbd('鼠标右键 = 两指点按　滚轮 = 两指上下滑　[Ctrl] + 滚轮缩放 = 两指张开 / 捏合');
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  const shake=()=>{main.classList.remove('shake');void main.offsetWidth;main.classList.add('shake');};
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+  H={key:e=>{enterNext(e);}};
+
+  /* ---- part 1 ---- */
+  function part1(){
+    setPart(0);
+    const S=[
+      {t:'你好呀，我是触控板侦探！破案前先认识一下工具：Mac 的触控板没有左右键。Windows 上的鼠标右键，在这里是：两根手指一起按下去。',task:'用两根手指一起点按这张小猫照片（右键）',want:'rclick',view:'flower',done:'右键菜单出来了！两指点按 = 鼠标右键。'},
+      {t:'Windows 上用鼠标滚轮翻页，在 Mac 上是两根手指在触控板上下滑。',task:'把两根手指放在下面的框里，往上推，滚到最底下找到线索纸条',want:'bottom',view:'scroll',done:'找到线索纸条了！'},
+      {t:'注意到了吗？手指往上推，内容也往上走，这叫「自然滚动」，和手机一样。它和 Windows 滚轮的方向正好相反。',task:'不习惯也没关系：系统设置 › 触控板 › 滚动缩放 里可以关掉「自然滚动」。看完点「继续」。',view:'natural'},
+      {t:'看照片太小？Windows 上按住 [Ctrl] 滚滚轮，Mac 上是两根手指张开。',task:'两根手指放在小猫照片上，慢慢张开，把它放大到 2 倍',want:'zoom',view:'zoom',done:'放大了！反过来捏合就是缩小。'},
+      {t:'小彩蛋：如果你外接了只有一个键的鼠标，按住 ⌃ Control 再点一下，也是右键。',task:'按住 ⌃ Control，用一根手指点一下这张照片',want:'ctrlclick',view:'flower',done:'⌃ Control + 点按 = 右键，记住它！'}
+    ];
+    let i=0;
+    function show(){
+      const s=S[i];say(s.t);
+      let html='';
+      if(s.view==='flower')html=`<div class="plot" id="pl"><div class="pot photo" id="f1">${catImg(8)}<small>橘子</small></div></div>`;
+      if(s.view==='scroll')html=`<div class="soil" id="pl"><div class="soilin"><div class="tip3">↑ 两指往上推 ↑</div><div class="tip3" style="top:460px">再往下……</div><div class="can">📜 线索纸条<br><small>找到啦</small></div></div></div>`;
+      if(s.view==='natural')html=`<div class="nat"><div class="pad2"><i></i><i></i><b>↑</b></div><span>手指往上推</span><b class="eq">→</b><div class="page2"><div class="pg"></div><b>↑</b></div><span>内容也往上走</span></div>`;
+      if(s.view==='zoom')html=`<div class="plot" id="pl"><div class="pot zoomable" id="zz">${catImg(4)}</div><span class="zbar2" id="zb">× 1.0</span></div>`;
+      main.innerHTML=html+`<div class="task" id="task">${kbd(s.task)}</div>`;
+      if(!s.want){showNext(()=>{i++;show();});return;}
+      const pl=$('#pl');let sc=1,got=false;
+      const ok=()=>{if(got)return;got=true;SFX.ok();const t=$('#task');t.className='task ok';t.innerHTML='✔ '+kbd(s.done);showNext(()=>{i++;if(i<S.length)show();else{say('工具认识完了！现在跟我去网页上找线索，破两个案子。');showNext(part2,'去破案');}});};
+      if(s.view==='scroll'){pl.addEventListener('scroll',()=>{if(pl.scrollTop+pl.clientHeight>=pl.scrollHeight-6)ok();});}
+      gestures(pl,(k,e)=>{
+        if(got)return;
+        if(s.want==='rclick'&&k==='rclick'){const m=document.createElement('div');m.className='ctx2';m.innerHTML='<div>拷贝图像</div><div>存储图像…</div><div>查看简介</div>';pl.appendChild(m);return ok();}
+        if(s.want==='ctrlclick'&&k==='rclick'){return ok();}
+        if(s.want==='zoom'&&k==='zoomout'){say('这是捏合（缩小）。要张开手指才是放大哦。');return;}
+        if(s.want==='bottom'&&k==='scroll')return;
+      },s.view==='scroll');
+      if(s.want==='zoom'){const upd=()=>{sc=Math.min(3,Math.max(1,sc));$('#zz').style.transform=`scale(${sc})`;$('#zb').textContent='× '+sc.toFixed(1);if(sc>=2)ok();};let base=1;
+        pl.addEventListener('wheel',e=>{if(e.ctrlKey&&!got){sc*=Math.exp(-e.deltaY*0.012);upd();}},{passive:true});
+        pl.addEventListener('gesturestart',()=>{base=sc;});pl.addEventListener('gesturechange',e=>{if(!got){sc=base*e.scale;upd();}});}
+      if(s.view==='flower'){$('#f1').addEventListener('click',e=>{if(got||e.ctrlKey)return;miss++;SFX.bad();shake();say(s.want==='ctrlclick'?'要先按住 ⌃ Control 键不放，再点哦。':'这是普通点按（左键）。要两根手指同时放上去，一起按下去。');});}
+    }
+    show();
+  }
+
+  /* ---- web detective: shared case runner ---- */
+  function runCase(cfg,done){
+    main.innerHTML=`<div class="detect"><div class="browser"><div class="btool"><i></i><i></i><i></i><span class="url">🔒 ${cfg.url}</span></div><div class="bpage" id="bp"><div class="bin${cfg.wide?' wide':''}">${cfg.html}</div></div></div>
+      <div class="notes"><h5>🕵️ 侦探笔记</h5>${cfg.steps.map((s,k)=>`<div class="clue" id="cl${k}"><b>线索 ${k+1}</b><span>？？？</span></div>`).join('')}</div></div><div class="task" id="task"></div>`;
+    const bp=$('#bp');let si=0,sc=1,base=1,busy=false,tipT=null;
+    const task=(h,ok)=>{const t=$('#task');t.className='task'+(ok?' ok':'');t.innerHTML=kbd(h);};
+    const S=()=>cfg.steps[si],T=s=>bp.querySelector(s.target);
+    const visible=el=>{const a=bp.getBoundingClientRect(),b=el.getBoundingClientRect();return cfg.wide?(b.left>=a.left-4&&b.right<=a.right+4):(b.top>=a.top-4&&b.bottom<=a.bottom+4);};
+    const closeMenu=()=>{const m=bp.querySelector('.cmenu');if(m)m.remove();};
+    function show(){
+      if(si>=cfg.steps.length)return done();
+      const s=S();busy=false;say(s.say,s.hint);task(s.task);
+      cfg.steps.forEach((x,k)=>$('#cl'+k).classList.toggle('cur',k===si));
+      bp.querySelectorAll('.zbox').forEach(z=>z.classList.toggle('on',(s.type==='zoom'||s.type==='shrink')&&z===T(s)));
+      clearTimeout(tipT);tipT=later(()=>{hints++;say('小提示：'+s.tip);},16000);
+      if(s.type==='scroll'&&visible(T(s)))later(ok,500);
+    }
+    function ok(){
+      if(busy)return;busy=true;const s=S();clearTimeout(tipT);closeMenu();SFX.ok();
+      const c=$('#cl'+si);c.classList.remove('cur');c.classList.add('got');c.querySelector('span').innerHTML=kbd(s.clue);
+      task('✔ '+s.done,1);si++;later(show,1300);
+    }
+    const setScale=(el,v)=>{sc=Math.min(4,Math.max(1,v));el.querySelector('.zi2').style.transform=`scale(${sc})`;el.classList.toggle('clear',sc>=2.4);
+      const s=S();if(busy)return;
+      if(s.type==='zoom'){task(`${s.task}　现在 × ${sc.toFixed(1)}`);if(sc>=2.4)ok();}
+      if(s.type==='shrink'){task(`${s.task}　现在 × ${sc.toFixed(1)}`);if(sc<=1.1)ok();}};
+    bp.addEventListener('scroll',()=>{const s=S();if(!busy&&s&&s.type==='scroll'&&visible(T(s)))ok();});
+    bp.addEventListener('wheel',e=>{
+      if(!e.ctrlKey)return;e.preventDefault();const s=S();if(busy||!s)return;
+      if(s.type!=='zoom'&&s.type!=='shrink'){say(s.type==='scroll'?'先别放大，两根手指上下或左右滑，找到线索。':'这一步不用放大哦。');return;}
+      const z=e.target.closest&&e.target.closest('.zbox');if(z!==T(s)){say('要把手指放在黄色虚线框上再缩放。');return;}
+      if(s.type==='zoom'&&e.deltaY>0&&sc<=1.01){say('这是捏合（缩小）。要两根手指张开才是放大。');return;}
+      setScale(z,sc*Math.exp(-e.deltaY*0.012));
+    },{passive:false});
+    bp.addEventListener('gesturestart',e=>{e.preventDefault();base=sc;});
+    bp.addEventListener('gesturechange',e=>{e.preventDefault();const s=S();if(!busy&&s&&(s.type==='zoom'||s.type==='shrink'))setScale(T(s),base*e.scale);});
+    bp.addEventListener('contextmenu',e=>{
+      e.preventDefault();closeMenu();const s=S();if(busy||!s)return;
+      if(s.type!=='menu'){say('这一步还用不到右键菜单哦，看看下面的任务。');return;}
+      if(!(e.target.closest&&e.target.closest(s.target))){say('要在'+s.what+'上点按，菜单才是对的。');return;}
+      const r=bp.getBoundingClientRect(),m=document.createElement('div');m.className='cmenu';
+      m.innerHTML=s.menu.map((x,k)=>`<button data-k="${k}">${x}</button>`).join('');
+      m.style.left=Math.min(e.clientX-r.left+bp.scrollLeft,bp.scrollLeft+r.width-170)+'px';m.style.top=Math.min(e.clientY-r.top+bp.scrollTop,bp.scrollTop+r.height-100)+'px';
+      bp.appendChild(m);SFX.pop();say(e.ctrlKey?'⌃ Control + 点按，菜单出来了！':'两指点按，菜单出来了！','现在点「'+s.menu[s.pick]+'」');
+      m.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(+b.dataset.k===s.pick)ok();else{miss++;SFX.bad();say('不是这个，要选「'+s.menu[s.pick]+'」。');}});
+    });
+    bp.addEventListener('click',e=>{
+      if(e.target.closest('.cmenu'))return;closeMenu();const s=S();
+      if(!busy&&s&&s.type==='menu'&&e.target.closest(s.target)&&!e.ctrlKey){miss++;SFX.bad();shake();say('这是普通点按（左键）。右键要两根手指一起按下去，或者按住 ⌃ Control 再点。');}
+    });
+    bp.scrollTop=0;bp.scrollLeft=0;show();
+  }
+
+  /* ---- part 2: case 1, the lost cat ---- */
+  function part2(){
+    setPart(1);
+    const filler=['苹果镇今天天气晴，适合出门散步。镇长提醒大家：出门记得带伞，万一下雨呢。','键盘爷爷的修饰键培训班报名火爆，⌘ Command 键成为本月最受欢迎的按键。','快捷键餐厅推出新菜「复制粘贴套餐」，翻译官小苹说：「Windows 来的朋友半价！」','输入法阿姨提醒：轻按大写锁定键就能切换中英文，不用再找 Shift 啦。','光标骑手昨天在文字赛道上创下新纪录：一步跳到行尾。'];
+    runCase({url:'苹果镇日报.com',html:`<h1 class="np">苹果镇日报</h1><p class="lead">今日头条：小窗搬来苹果镇啦！</p>${filler.map(t=>`<p>${t}</p>`).join('')}<div class="adv">广告：Mac 新手村，欢迎光临</div>${filler.slice(0,3).map(t=>`<p>${t}</p>`).join('')}
+      <div class="poster" id="poster"><h3>寻猫启事</h3><div class="photo" id="catpic">${catImg(7)}<small>橘子，3 岁</small></div><div class="zbox" id="tiny"><div class="zi2"><span class="tinytext">好心人请联系：8848-0721</span></div></div></div>`,
+      steps:[
+        {type:'scroll',target:'#poster',say:'我是触控板侦探！今天的案子：小猫「橘子」走丢了，线索就在苹果镇日报的网页最下面。',hint:'Windows 上滚鼠标滚轮，Mac 上用两根手指在触控板上往上推',task:'两指在网页上往上推，一直滑到最下面，找到「寻猫启事」',tip:'两根手指放在网页上，一起往上推。用鼠标的话，直接滚滚轮。',clue:'网页最下面有寻猫启事',done:'找到寻猫启事了！两指滑动 = 鼠标滚轮。'},
+        {type:'zoom',target:'#tiny',say:'启事下面的联系电话字太小了，根本看不清！',hint:'Windows 上按住 [Ctrl] 滚滚轮放大，Mac 上两根手指张开',task:'两指放在黄色虚线框的小字上，慢慢张开放大',tip:'两根手指先并拢放在小字上，再慢慢分开。',clue:'电话：8848-0721',done:'看清了！电话是 8848-0721。两指张开 = 放大。'},
+        {type:'menu',target:'#catpic',what:'小猫照片',menu:['在新标签页中打开图像','存储图像…','拷贝图像'],pick:2,say:'最后把小猫的照片复制下来，发到群里请大家帮忙找。',hint:'Windows 上点鼠标右键，Mac 上两根手指一起按下去',task:'两指点按小猫照片，在弹出的菜单里选「拷贝图像」',tip:'两根手指同时放在照片上，一起按下去。',clue:'小猫照片已拷贝',done:'照片拷贝好了！两指点按 = 鼠标右键。'}
+      ]},()=>{say('案件一破了！橘子在键盘爷爷家的屋顶上晒太阳呢。下一个案子更有挑战：一张藏宝图。');showNext(part3,'下一个案子');});
+  }
+
+  /* ---- part 3: case 2, the treasure map ---- */
+  function part3(){
+    setPart(2);
+    const lm=[[4,'tree','大树'],[13,'house','面包店'],[24,'tree','老橡树'],[35,'house','邮局'],[47,'tree','苹果树'],[58,'house','餐厅'],[70,'tree','柳树']];
+    runCase({url:'苹果镇地图.com',wide:true,html:`<div class="river"></div>${lm.map(([x,k,t])=>`<div class="lm" style="left:${x}%">${k==='tree'?spr('tr4',TREE,{g:'#3f8f34',r:'#e03a3e',t:'#7a5230'},5):house('m'+x,'#c06a2b')}<span>${t}</span></div>`).join('')}
+      <div class="lm xm" id="xm" style="left:84%"><b class="xx">✕</b><div class="zbox" id="xnote"><div class="zi2"><span class="tinytext">宝藏就在右边的箱子里</span></div></div></div>
+      <div class="lm" id="chest" style="left:93%">${spr('chest',CHEST,{k:INK,y:'#fdb827',b:'#8a5a2b'},6)}<span>宝箱</span></div>`,
+      steps:[
+        {type:'scroll',target:'#xm',say:'第二个案子：一张藏宝图！地图很宽，要左右看。',hint:'两根手指在触控板上往左推，地图就往右走。用鼠标的话，按住 ⇧ Shift 再滚滚轮',task:'两指在地图上左右滑，找到红色的 ✕',tip:'两根手指放在地图上，往左推。',clue:'地图最右边有个 ✕',done:'找到 ✕ 了！两指也能左右滑。'},
+        {type:'zoom',target:'#xnote',say:'✕ 旁边有一行很小的字。',hint:'两根手指张开 = Windows 的 [Ctrl] + 滚轮往上',task:'两指放在 ✕ 下面的小字上，张开放大',tip:'两根手指先并拢放在小字上，再慢慢分开。',clue:'宝藏在右边的箱子里',done:'看清了：宝藏就在右边的箱子里！'},
+        {type:'shrink',target:'#xnote',say:'放得太大了，缩回去吧。',hint:'两根手指捏合 = Windows 的 [Ctrl] + 滚轮往下',task:'两指放在放大的字上，捏合缩回原来大小',tip:'两根手指张开放在字上，再慢慢并拢。',clue:'学会了捏合缩小',done:'缩回去了！两指捏合 = 缩小。'},
+        {type:'menu',target:'#chest',what:'宝箱',menu:['存储图像…','拷贝图像','在新标签页中打开图像'],pick:0,say:'最后一招：外接鼠标只有一个键的时候，按住 ⌃ Control 再点一下，也能打开右键菜单。',hint:'两指点按也行',task:'按住 ⌃ Control 点一下宝箱（或两指点按），选「存储图像…」',tip:'按住键盘左下角的 ⌃ Control 不放，再用一根手指点宝箱。',clue:'宝箱图片已存储',done:'宝藏到手！⌃ Control + 点按 = 右键。'}
+      ]},()=>{say('两个案子都破了！滑动、放大、捏合、右键，你都会了。小提示：受不了反方向的滚动，可以在 系统设置 › 触控板 › 滚动缩放 里关掉「自然滚动」。');showNext(finish,'看成绩');});
+  }
+
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[6]=Math.max(state.stars[6]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(6,n.pal,6)}<h2>第6关 破案啦！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！触控板玩得比鼠标还顺。':'提醒 '+(miss+hints)+' 次。再玩一次可以拿更多星星。'}</p>
+      <div class="recap" style="grid-template-columns:minmax(0,1fr)">${['鼠标右键 → 两指点按（或 ⌃ + 点按）','滚轮 → 两指上下滑','[Ctrl] + 滚轮缩放 → 两指张开 / 捏合','关掉自然滚动 → 系统设置 › 触控板 › 滚动缩放'].map(x=>`<span>${kbd(x)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">下一关：桌面大作战 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">免费 · 外接鼠标必装</span><h3>Mos</h3><p>让外接鼠标的滚轮方向和 Windows 一样，同时保留触控板的自然滚动，滚动还会变得更顺滑。</p><p class="hint">触控板侦探：「下一站去找窗口管家，学几个管窗口的多指手势。」</p></div></div>`;
+    $('#again').onclick=level6;$('#m').onclick=level7;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();level7();}}};
+  }
+  part1();
+}
+
+/* ===== LEVEL 7 ===== */
+/* drawn trackpad: pick finger count, then drag. cb({n,kind,edge}) */
+const GSPEC={up:{n:3,kinds:['up'],how:'选 3 根手指，在触控板上往上拖'},lr:{n:3,kinds:['left','right'],how:'选 3 根手指，往左或往右拖'},edge:{n:2,kinds:['left'],edge:true,how:'选 2 根手指，从触控板最右边（紫色斜线区）往左拖'},spread:{n:4,kinds:['spread'],how:'选 4 根手指（拇指 + 三指），按住往外拖，手指会张开'},press:{n:1,kinds:['press'],how:'选 1 根手指，在触控板上按住不动，数到二再松开'}};
+function dancePad(box,cb){
+  box.innerHTML=`<div class="dpad"><div class="fsel">手指：${[1,2,3,4].map(n=>`<button class="fbtn" data-n="${n}">${n}<em>根</em></button>`).join('')}<span class="hint">也可以按数字键 1–4</span></div><div class="pad7"><span class="edgez"></span><span class="ptip">选好手指，在这里按住鼠标拖动</span></div></div>`;
+  const pad=box.querySelector('.pad7');let n=0,st=null,dots=[],tr=null;
+  const setN=k=>{n=k;box.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',+b.dataset.n===k));SFX.pop();};
+  box.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>setN(+b.dataset.n));
+  const OFF={1:[[0,0]],2:[[-12,0],[12,0]],3:[[-24,0],[0,-4],[24,0]],4:[[-40,30],[-14,-6],[10,-12],[34,-6]]};
+  const place=(x,y,d)=>{dots.forEach((el,i)=>{const [ox,oy]=OFF[n][i];const s=n===4?1+d/60:1;el.style.left=(x+ox*s)+'px';el.style.top=(y+oy*s)+'px';});};
+  const clear=()=>{dots.forEach(d=>d.remove());dots=[];if(tr){tr.remove();tr=null;}};
+  pad.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!n){cb({n:0});return;}
+    clear();pad.classList.remove('ok');const r=pad.getBoundingClientRect();st={x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now(),w:r.width};
+    for(let i=0;i<n;i++){const d=document.createElement('i');d.className='fing';pad.appendChild(d);dots.push(d);}
+    tr=document.createElement('i');tr.className='trail';tr.style.left=st.x+'px';tr.style.top=st.y+'px';tr.style.width='0';pad.appendChild(tr);
+    place(st.x,st.y,0);try{pad.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  pad.addEventListener('pointermove',e=>{if(!st)return;const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dx=x-st.x,dy=y-st.y,d=Math.hypot(dx,dy);
+    if(n===4)place(st.x,st.y,d);else place(x,y,d);tr.style.width=d+'px';tr.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;});
+  const up=e=>{if(!st)return;const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-st.x,dy=e.clientY-r.top-st.y,d=Math.hypot(dx,dy),dt=performance.now()-st.t;
+    let kind;if(d<14)kind=dt>550?'press':'tap';else if(n===4)kind='spread';else if(Math.abs(dx)>Math.abs(dy))kind=dx<0?'left':'right';else kind=dy<0?'up':'down';
+    const edge=st.x>st.w*.8;st=null;later(clear,700);cb({n,kind,edge});};
+  pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',()=>{st=null;clear();});
+  return {setN,pad,key:e=>{const d=+e.key;if(d>=1&&d<=4&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setN(d);return true;}return false;}};
+}
+const KINDN={up:'往上',down:'往下',left:'往左',right:'往右',press:'按住不动',tap:'轻点一下',spread:'张开'};
+function judgeDance(g,res){
+  const s=GSPEC[g.dir];
+  if(res.n!==s.n)return `手指数不对：这个手势要 ${s.n} 根手指，你用了 ${res.n} 根。`;
+  if(!s.kinds.includes(res.kind))return `手指数对了！方向不对：你是${KINDN[res.kind]||'拖动'}，要${s.kinds.map(k=>KINDN[k]).join('或')}。`;
+  if(s.edge&&!res.edge)return '方向对了！不过要从触控板最右边的边缘开始滑（紫色斜线那一条）。';
+  return null;
+}
+
+function gFig(dir){
+  const cx=120,cy=82,d=[];let ar='',cls='mv-'+dir;
+  const A=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e03a3e" stroke-width="5"/><polygon fill="#e03a3e" points="${x2},${y2} ${x2-h*Math.cos(a-.5)},${y2-h*Math.sin(a-.5)} ${x2-h*Math.cos(a+.5)},${y2-h*Math.sin(a+.5)}"/>`;};
+  if(dir==='up'){[0,1,2].forEach(k=>d.push([cx-26+k*26,cy+10]));ar=A(cx+50,cy+20,cx+50,cy-40);}
+  if(dir==='lr'){[0,1,2].forEach(k=>d.push([cx-26+k*26,cy]));ar=A(cx-40,cy+42,cx-90,cy+42)+A(cx+40,cy+42,cx+90,cy+42);}
+  if(dir==='edge'){d.push([200,66],[200,92]);ar=A(186,40,128,40);}
+  if(dir==='spread'){d.push([86,110],[124,60],[148,54],[172,60]);ar=A(78,116,50,134)+A(156,44,172,20);}
+  if(dir==='press'){d.push([cx,cy]);ar=`<rect x="${cx-26}" y="${cy-28}" width="52" height="56" fill="none" stroke="#e03a3e" stroke-width="4" stroke-dasharray="6 4"/>`;}
+  return `<svg viewBox="0 0 240 150" class="gfig"><rect x="12" y="8" width="216" height="134" fill="#e9e4d8" stroke="#1b1b1f" stroke-width="4"/><g class="${cls}">${d.map(([x,y])=>`<rect x="${x-9}" y="${y-11}" width="18" height="22" fill="#f6c79e" stroke="#1b1b1f" stroke-width="3"/>`).join('')}</g>${ar}</svg>`;
+}
+const GESTS=[
+  {dir:'up',name:'三指向上轻扫',fn:'调度中心',win:'像 Windows 的 [Win + Tab]',ex:'一眼看到所有打开的窗口，顶上还能新建桌面。'},
+  {dir:'lr',name:'三指左右轻扫',fn:'切换桌面',win:'像 Windows 的 [Ctrl + Win + ←/→]',ex:'在多个桌面和全屏 App 之间切换。'},
+  {dir:'edge',name:'两指从右边缘往左滑',fn:'通知中心',win:'像 Windows 的 [Win + N]',ex:'通知和小组件都在这里。点右上角的时间也能打开。'},
+  {dir:'spread',name:'拇指和三指张开',fn:'显示桌面',win:'像 Windows 的 [Win + D]',ex:'把窗口全推开，露出桌面。反过来捏合就恢复。'},
+  {dir:'press',name:'在单词上用力按下去',fn:'查询词典',win:'Windows 上没有',ex:'读英文时超好用，会弹出词典和翻译。'}
+];
+/* mock Mac desktop: shows the real effect of each system gesture */
+function makeDesk(el){
+  const W1=[['notes','备忘录','#fdb827',4,8,44,46],['safari','Safari','#009ddc',30,18,48,50],['finder','访达','#9b9b9b',52,30,40,44]];
+  const W2=[['music','音乐','#ff6fa5',22,14,56,56]];
+  const MC={notes:[4,22],safari:[36,22],finder:[68,22]};
+  const win=([id,t,c,x,y,w,h])=>`<div class="mwin" data-w="${id}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--mx:${(MC[id]||[0,0])[0]}%;--my:${(MC[id]||[0,0])[1]}%">
+    <div class="mbar2" style="background:${c}"><i></i><i></i><i></i><span>${t}</span></div><div class="mbody">${
+      id==='notes'?'购物清单：<br>牛奶、面包、<span class="word" id="dword">apple</span>':id==='safari'?'<b>苹果镇日报</b><br>今日头条：小窗搬来啦':id==='finder'?'📁 照片　📁 文稿<br>📁 下载':'♪ 正在播放<br><b>苹果镇之歌</b>'}</div></div>`;
+  el.innerHTML=`<div class="mdesk" id="mdesk"><div class="mmenu"><b></b><span>访达</span><span>文件</span><span class="sp2"></span><span id="mspace">桌面 1</span><span>10:30</span></div>
+    <div class="mspaces" id="msp"><div class="mspace s1"><div class="dicons"><span>📁<br>文稿</span><span>🖼️<br>照片</span></div>${W1.map(win).join('')}</div><div class="mspace s2"><div class="dicons"><span>🎵<br>歌单</span></div>${W2.map(win).join('')}<div class="notes2">♪ ♫ ♪</div></div></div>
+    <div class="mcbar"><span class="on">桌面 1</span><span>桌面 2</span></div>
+    <div class="ncenter" id="ncen"><div class="ncard"><b>小苹</b>今晚快捷键餐厅聚餐，来吗？</div><div class="ncard"><b>天气</b>苹果镇 晴 22°</div></div>
+    <div class="dict" id="dict"><b>apple</b> /ˈæp.əl/<br>n. 苹果</div>
+    <div class="mdock">${['😀','🧭','📝','🎵','⚙️','🗑️'].map(x=>`<span>${x}</span>`).join('')}</div></div>`;
+  const d=el.querySelector('#mdesk');let sp=1,busy=false;
+  const reset=()=>{d.classList.remove('mc','spread','ncen','dict');};
+  return {d,get space(){return sp;},
+    fx(dir,cb){reset();
+      if(dir==='up'){d.classList.add('mc');}
+      if(dir==='lr'){sp=sp===1?2:1;d.classList.toggle('on2',sp===2);el.querySelector('#mspace').textContent='桌面 '+sp;d.querySelectorAll('.mcbar span').forEach((s,k)=>s.classList.toggle('on',k===sp-1));}
+      if(dir==='edge'){d.classList.add('ncen');later(()=>d.classList.remove('ncen'),2600);}
+      if(dir==='spread'){d.classList.add('spread');later(()=>d.classList.remove('spread'),2600);}
+      if(dir==='press'){if(sp!==1){sp=1;d.classList.remove('on2');}d.classList.add('dict');later(()=>d.classList.remove('dict'),2600);}
+      if(cb)later(cb,dir==='up'?0:900);},
+    pick(cb){d.querySelectorAll('.s1 .mwin').forEach(w=>w.onclick=()=>{if(!d.classList.contains('mc'))return;cb(w.dataset.w,w);});},
+    front(id){d.querySelectorAll('.mwin').forEach(w=>w.style.zIndex=w.dataset.w===id?3:1);d.classList.remove('mc');},
+    reset};
+}
+function level7(){
+  stop();clearTimers();
+  const n=NPC[7];let miss=0,hints=0;
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>第7关 · 桌面大作战</h2><span class="sp"></span><div class="parts" id="parts"><span>① 认识手势</span><span>② 办公室突发状况</span><span>③ 真机挑战</span></div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(7,n.pal,6)}<span class="nn">${n.name}</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"></div></div>
+  <div class="bar"><span class="hint">三指、四指手势是系统手势，网页检测不到，所以在右边的「练习触控板」上用鼠标拖。左边的小 Mac 会出现真实效果。</span></div>`;
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+  const G=Object.fromEntries(GESTS.map(g=>[g.dir,g]));
+  let desk=null,pad=null;
+  function layout(side){
+    main.innerHTML=`<div class="arena7"><div id="dk"></div><div class="col7"><div id="demo" class="demo8"></div><div id="dp"></div></div></div><div class="task" id="task"></div>`;
+    desk=makeDesk($('#dk'));
+  }
+  const task=(h,ok)=>{const t=$('#task');t.className='task'+(ok?' ok':'');t.innerHTML=kbd(h);};
+  const padFx=(good)=>{pad.pad.classList.remove('ok','bad');void pad.pad.offsetWidth;pad.pad.classList.add(good?'ok':'bad');if(!good)later(()=>pad.pad.classList.remove('bad'),320);};
+  H={key:e=>{if(enterNext(e))return;if(pad)pad.key(e);}};
+
+  /* ---- part 1: learn, with real effects ---- */
+  function part1(){
+    setPart(0);layout();let i=0,got=false;
+    const ORDER=['up','lr','edge','spread','press'];
+    const EFF={up:'看！所有窗口都排开了，这就是「调度中心」。点一个窗口就能回去。',lr:'嗖～ 换到了桌面 2，这里在放音乐。再滑一次就回来。',edge:'右边滑出了「通知中心」，消息和天气都在这里。',spread:'窗口全飞到边上，露出桌面了！（过一会儿窗口会自己回来。在真的 Mac 上，反过来捏合就能恢复。）',press:'用力按住单词，就弹出了词典。'};
+    function show(){
+      if(i>=ORDER.length){desk.reset();say('五个手势都认识了！接下来是真正的考验：办公室里会接连出状况，你要凭记忆用手势解决。');task('✔ 五个手势全学会了！',1);showNext(part2,'开始上班');return;}
+      const g=G[ORDER[i]],s=GSPEC[g.dir];got=false;
+      $('#demo').innerHTML=`${gFig(g.dir)}<div><span class="num2">手势 ${i+1} / 5</span><b>${g.name}</b><span class="hint">${kbd('→ '+g.fn+'，'+g.win)}</span></div>`;
+      say(i?['下一个手势！','这个很常用！','快学完了！','最后一个！'][i-1]:'你好！我是窗口管家。在 Mac 上，三指、四指手势能一下子管好一堆窗口。看左上方的演示，在右边的练习触控板上做一遍，左边的小 Mac 会真的动起来。',g.ex);
+      task('跟着做：'+s.how);
+      if(!pad)pad=dancePad($('#dp'),res=>handler(res));
+    }
+    var handler=res=>{
+      if(got)return;if(!res.n){say('先在上面选几根手指哦。');return;}
+      const g=G[ORDER[i]],w=judgeDance(g,res);
+      if(w){miss++;SFX.bad();padFx(false);say(w);return;}
+      got=true;padFx(true);SFX.ok();desk.fx(g.dir);say(EFF[g.dir]);
+      if(g.dir==='up'){task('✔ 调度中心打开了！点一下任意一个窗口回去',1);desk.pick(id=>{desk.front(id);SFX.pop();task(`✔ ${g.name} = ${g.fn}`,1);showNext(()=>{i++;show();});});}
+      else{task(`✔ ${g.name} = ${g.fn}`,1);showNext(()=>{if(g.dir==='lr'&&desk.space===2)desk.fx('lr');i++;show();});}
+    };
+    show();
+  }
+
+  /* ---- part 2: office emergencies ---- */
+  function part2(){
+    setPart(1);desk.reset();if(desk.space===2)desk.fx('lr');
+    $('#demo').innerHTML='<div class="boardq"><b id="evn">状况 1</b><span id="evt"></span></div>';
+    const EV=[
+      {dir:'spread',say:'糟糕，老板来了！屏幕上全是摸鱼的窗口！',t:'老板来了！快把窗口都藏起来',after:'老板：「嗯，桌面很干净，继续努力。」好险！'},
+      {dir:'up',say:'刚才打开的 Safari 窗口被挡住了，找不到了。',t:'找到 Safari 窗口',pick:'safari',after:'找到了！'},
+      {dir:'lr',say:'隔壁桌面 2 好像在放音乐，过去看看是什么歌。',t:'切换到桌面 2',after:'原来在放「苹果镇之歌」！'},
+      {dir:'lr',say:'听完了，回到桌面 1 继续干活。',t:'回到桌面 1',after:'回来啦。'},
+      {dir:'edge',say:'叮！好像有人发消息了。',t:'看看新通知',after:'小苹约你今晚去快捷键餐厅聚餐！'},
+      {dir:'press',say:'备忘录里写着 apple，这个英文单词什么意思？',t:'查一下 apple 的意思',after:'apple = 苹果。读英文网页时超好用。'},
+      {dir:'up',say:'窗口又乱了，要找「访达」看看下载的文件。',t:'找到访达窗口',pick:'finder',after:'找到访达了！'}
+    ];
+    let ei=0,wrong=0,got=false;
+    function ev(){
+      if(ei>=EV.length){desk.reset();task('✔ 今天的状况全部搞定！',1);say('下班啦！今天的突发状况全被你用手势搞定了。');showNext(part3,'真机挑战');return;}
+      const e=EV[ei];wrong=0;got=false;
+      $('#evn').textContent=`状况 ${ei+1} / ${EV.length}`;$('#evt').textContent=e.t;
+      say(e.say,'这次没有演示，凭记忆做手势');task(`${e.t}：在练习触控板上做出对应的手势`);
+      if(e.dir==='spread'){desk.d.classList.add('alarm');later(()=>desk.d.classList.remove('alarm'),1200);tone(880,.1,'square',.04);tone(660,.1,'square',.04,.15);}
+      if(e.dir==='edge')tone(1320,.08,'square',.03);
+    }
+    const h2=res=>{
+      if(got)return;if(!res.n){say('先在上面选几根手指哦。');return;}
+      const e=EV[ei],g=G[e.dir],w=judgeDance(g,res);
+      if(w){miss++;wrong++;SFX.bad();padFx(false);say(w,wrong>=1?`提示：${g.fn}要用「${g.name}」`:'');return;}
+      got=true;padFx(true);SFX.ok();desk.fx(e.dir);
+      if(e.dir==='spread'){const w=document.createElement('div');w.className='walker';w.innerHTML=`<span>嗯……</span>${person('boss7',{h:'#5b574e',c:'#3a3d4a',p:'#1b1b1f'},4)}`;desk.d.appendChild(w);later(()=>w.remove(),2700);}
+      if(e.pick){task(`✔ 调度中心打开了！点一下「${e.pick==='safari'?'Safari':'访达'}」窗口`,1);say('所有窗口都排开了，点你要找的那个。');
+        desk.pick((id,w)=>{if(id!==e.pick){SFX.bad();say(`这个是「${w.querySelector('span').textContent}」，再找找。`);return;}desk.front(id);SFX.pop();done(e);});}
+      else done(e);
+    };
+    function done(e){task('✔ '+e.after,1);say(['漂亮！','反应真快！','就是这样！','稳！'][ei%4]);ei++;later(ev,e.dir==='spread'||e.dir==='edge'||e.dir==='press'?2800:1300);}
+    pad=dancePad($('#dp'),h2);
+    ev();
+  }
+
+  /* ---- part 3: real trackpad challenge (optional) ---- */
+  function part3(){
+    setPart(2);pad=null;
+    main.innerHTML=`<div class="phone">🏆 真机挑战（可选）<small>${kbd('在你自己的 Mac 触控板上：三指向上轻扫打开调度中心，再三指向下回来。网页检测不到系统手势，做到了就点下面的按钮。')}</small></div>
+      <div style="width:min(100%,280px)">${gFig('up')}</div><div class="btns"><button class="btn go" id="real">我在真机上做到了 ✔</button><button class="btn ghost" id="skip">先跳过</button></div>`;
+    say('最后来个真机挑战吧，做不做都行。','如果三指没反应，去 系统设置 › 触控板 › 更多手势 看看是不是设成了四指');
+    $('#real').onclick=()=>{SFX.win();finish(true);};$('#skip').onclick=()=>finish(false);
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();finish(true);}}};
+  }
+
+  function finish(real){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[7]=Math.max(state.stars[7]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${person(7,n.pal,6)}<h2>第7关 通关！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！你已经是手势达人了，窗口再乱也不怕。':'提醒 '+miss+' 次。再玩一次可以拿更多星星。'}${real?'<br>🏆 获得「真机挑战」徽章！':''}</p>
+      <div class="recap" style="grid-template-columns:minmax(0,1fr)">${GESTS.map(g=>`<span>${g.name} → ${g.fn}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再玩一次</button><button class="btn go" id="m">挑战 Boss：老 Ctrl 大王 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 道具卡</span><span class="tag">付费 · 进阶</span><h3>BetterTouchTool</h3><p>可以自己发明手势，比如四指轻点关闭标签页、三指轻点打开某个 App。先把系统自带的手势用熟，再来玩它。</p><p class="hint">窗口管家：「居民你都拜访完啦！最后去村口打败老 Ctrl 大王吧！」</p></div></div>`;
+    $('#again').onclick=level7;$('#m').onclick=bossLevel;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();bossLevel();}}};
+  }
+  part1();
+}
+
+/* ===== BOSS ===== */
+function bossLevel(){
+  stop();clearTimers();
+  const coach=NPC[1];let miss=0,hints=0;
+  const R=[
+    {ph:0,s:'Ctrl + C！看你怎么复制！',c:SC.copy},{ph:0,s:'Ctrl + V！粘贴给我看！',c:SC.paste},{ph:0,s:'Ctrl + Z！后悔了吧？',c:SC.undo},{ph:0,s:'Ctrl + Y！重做呢？',c:SC.redo},{ph:0,s:'Ctrl + S！还不快保存？',c:SC.save},
+    {ph:1,s:'Backspace！往左删一个字！',ans:'[delete]',test:e=>e.key==='Backspace'&&!e.metaKey&&!e.altKey&&!e.ctrlKey},
+    {ph:1,s:'Delete！往右删一个字！',ans:'[fn] + [delete]',test:e=>e.key==='Delete'&&!e.altKey&&!e.metaKey},
+    {ph:1,s:'Ctrl + Backspace！一次删一个词！',ans:'⌥ + [delete]',test:e=>e.key==='Backspace'&&e.altKey&&!e.metaKey},
+    {ph:1,s:'Home！跳到行首！',ans:'⌘ + ←',test:e=>e.key==='ArrowLeft'&&e.metaKey&&!e.altKey&&!e.shiftKey},
+    {ph:1,s:'Ctrl + →！按单词往右跳！',ans:'⌥ + →',test:e=>e.key==='ArrowRight'&&e.altKey&&!e.metaKey&&!e.shiftKey},
+    {ph:2,s:'鼠标右键！你连右键都没有吧？',ans:'在大王身上两指点按（或按住 ⌃ Control 再点）',g:'rclick'},
+    {ph:2,s:'按住 Ctrl 滚滚轮，把我放大！',ans:'在大王身上两指张开',g:'zoomin'},
+    {ph:2,s:'Alt + F4！把程序关掉！',ans:'⌘ + Q',kb:['meta','q']},
+    {ph:2,s:'按 Win 键！我要搜索！',ans:'⌘ + 空格',kb:['meta','space']},
+    {ph:2,s:'Alt + Tab！切换程序！这是我最后的绝招！',ans:'⌘ + Tab',kb:['meta','tab']}
+  ];
+  const PH=['第一回合 · 快捷键','第二回合 · 删除和光标','第三回合 · 触控板和系统键'];
+  screen.innerHTML=`<div class="hud"><button class="btn ghost" id="back">← 地图</button><h2>BOSS · 老 Ctrl 大王</h2><span class="sp"></span><div class="parts" id="parts">${PH.map(p=>`<span>${p.split(' · ')[1]}</span>`).join('')}</div></div>
+  <div class="stage"><div class="side"><div class="npcbox">${person(1,coach.pal,6)}<span class="nn">${coach.name}（教练）</span></div><div class="bubble" id="bubble"></div><div class="btns"><button class="btn go" id="next" hidden>继续 ⏎</button></div></div>
+  <div class="main" id="main"><div class="arena" id="arena"><span class="phase" id="phl"></span><div class="shout" id="shout"></div>
+    <div class="fighter" id="hero">${person('hero',{},6)}<span class="nm">小窗</span></div>
+    <div class="fighter"><div class="bossimg" id="boss">${bossImg(9)}</div><span class="nm">老 Ctrl 大王</span><div class="hpbar" id="hp">${R.map(()=>'<i></i>').join('')}</div></div></div>
+    <div class="bkb" id="bkb"></div><div class="task" id="task"></div></div></div>
+  <div class="bar"><div class="mods">你的键盘：${[['ctrl','⌃'],['alt','⌥'],['meta','⌘'],['shift','⇧']].map(([m,s])=>`<span data-m="${m}">${s}<em>${SN[s]}</em></span>`).join('')}</div><span class="sp" style="flex:1"></span><span class="hint">不限时，大王会等你出招</span></div>`;
+  $('#back').onclick=mapScreen;
+  const bubble=$('#bubble'),main=$('#main'),next=$('#next'),arena=$('#arena'),bossEl=$('#boss');
+  const say=(t,h)=>{bubble.innerHTML=kbd(t)+(h?`<span class="hint">${kbd(h)}</span>`:'');};
+  const setPart=i=>document.querySelectorAll('#parts span').forEach((s,k)=>s.className=k<i?'d':k===i?'c':'');
+  let onNext=null;
+  const showNext=(f,label)=>{next.hidden=false;next.textContent=(label||'继续')+' ⏎';onNext=f;};
+  next.onclick=()=>{if(onNext){const f=onNext;onNext=null;next.hidden=true;SFX.step();f();}};
+  const enterNext=e=>{if(e.key==='Enter'&&onNext){e.preventDefault();next.click();return true;}return false;};
+  const task=(h,ok)=>{const t=$('#task');t.className='task'+(ok?' ok':'');t.innerHTML=kbd(h);};
+  const ansOf=r=>r.c?macOf(r.c):r.ans;
+  let ri=0,cur=null,wrong=0,ph=-1;
+  function laugh(){bossEl.classList.remove('laugh');void bossEl.offsetWidth;bossEl.classList.add('laugh');tone(300,.08,'square',.04);tone(250,.08,'square',.04,.1);tone(300,.08,'square',.04,.2);}
+  function attack(){
+    const a=arena.getBoundingClientRect(),h=$('#hero').getBoundingClientRect(),b=bossEl.getBoundingClientRect();
+    const p=document.createElement('span');p.className='proj';p.innerHTML=star(1,4);p.style.left=(h.right-a.left-10)+'px';p.style.top=(h.top-a.top+20)+'px';
+    p.style.setProperty('--dx',(b.left-h.right+b.width/3)+'px');p.style.setProperty('--dy',(b.top-h.top)+'px');arena.appendChild(p);
+    later(()=>{p.remove();bossEl.classList.remove('hit');void bossEl.offsetWidth;bossEl.classList.add('hit');SFX.bonk();[...$('#hp').children].filter(x=>!x.classList.contains('off')).pop()?.classList.add('off');},440);
+  }
+  function round(){
+    if(ri>=R.length)return win();
+    const r=R[ri];cur=r;wrong=0;
+    if(r.ph!==ph){ph=r.ph;setPart(ph);$('#phl').textContent=PH[ph].split(' · ')[0];
+      if(ph>0){cur=null;$('#shout').innerHTML=['','可恶！换个招数，看你会不会删字！','哼！再来，这回考你触控板！'][ph];laugh();say(['','第二回合！大王要考删字和光标了。','最后一回合！有的招要用触控板，有的要在下面拼键帽。'][ph]);task('准备好了就点「继续」');showNext(round,'迎战');return;}}
+    $('#shout').innerHTML=`${r.s}<small>Windows 招式，第 ${ri+1} / ${R.length} 招</small>`;
+    $('#bkb').innerHTML='';
+    if(r.kb){task('这招网页检测不到，在下面的键盘上拼出 Mac 的对应键来反击');keyBuilder($('#bkb'),['fn','ctrl','alt','meta','shift','tab','esc','space','q','w'],r.kb,()=>hit(),p=>{bad(kbWrong(p,r.kb,r.ans));});}
+    else if(r.g)task(r.g==='rclick'?'把手放到触控板上，对着大王出招！':'对着大王，用触控板出招！');
+    else task('在键盘上按出 Mac 的对应招式反击！');
+    say(ri===0?'老 Ctrl 大王来了！他只会喊 Windows 的招式。你用 Mac 的对应键反击，每打中一下他就掉一格血。不着急，他会等你。':['看准了再出招。','稳住！','你可以的！','好样的，继续！'][ri%4]);
+  }
+  function hit(){
+    const r=cur;cur=null;$('#shout').innerHTML=['哎哟！','呜哇！','你怎么会这招！','可恶……'][ri%4];
+    task(`✔ 打中了！Windows 的「${r.s.split('！')[0]}」→ Mac 的 ${ansOf(r)}`,1);SFX.ok();attack();ri++;later(round,1400);
+  }
+  function bad(msg){
+    miss++;wrong++;laugh();SFX.bad();
+    $('#shout').innerHTML='哈哈哈！'+(msg?'没打中！':'');
+    say(msg,`答案：${ansOf(R[ri])}`);
+  }
+  function wrongKey(e){
+    const r=R[ri];
+    if(r.c){if(e.ctrlKey&&e.code===r.c.k)return bad(`抓到 Windows 习惯了！不按 [Ctrl]，按 ${macOf(r.c)}。`);return bad(`不对哦。大王说的「${r.c.what}」，在 Mac 上是 ${macOf(r.c)}。`);}
+    if(e.ctrlKey)return bad(`这是 Windows 的 [Ctrl] 习惯！Mac 上用 ${r.ans}。`);
+    bad(`不是这一招哦。Mac 上用 ${r.ans}。`);
+  }
+  gestures(arena,k=>{
+    if(!cur||!cur.g)return;
+    if(k===cur.g)return hit();
+    if(k==='scroll')return;
+    bad(`这是「${GNAME[k]}」。这招要用 ${cur.ans}。`);
+  });
+  bossEl.addEventListener('click',e=>{if(cur&&cur.g==='rclick'&&!e.ctrlKey)bad('这是普通点按（左键）。右键要两根手指一起按下去。');});
+  H={key:e=>{
+    if(enterNext(e))return;
+    if(!cur||e.repeat||isModKey(e))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)e.preventDefault();
+    const r=cur;
+    if(r.kb||r.g)return;
+    if(r.c){if(isHit(e,r.c))return hit();if(!e.metaKey&&!e.ctrlKey&&!e.altKey)return;return wrongKey(e);}
+    if(['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){if(['Backspace','Delete','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(r.test(e))return hit();return wrongKey(e);}
+    if(e.metaKey||e.ctrlKey||e.altKey)return wrongKey(e);
+  }};
+  function win(){
+    cur=null;$('#bkb').innerHTML='';$('#shout').innerHTML='我服了！原来 Mac 的键也挺好用……以后我就改名叫「老 Command 大王」吧！';
+    bossEl.innerHTML=bossImg(9);bossEl.style.filter='hue-rotate(160deg) saturate(1.6)';SFX.win();
+    task('✔ 老 Ctrl 大王被你说服了！',1);say('你赢了！新手村的本领全都用上了！');showNext(finish,'看成绩');
+  }
+  function finish(){
+    H=null;clearTimers();
+    const st=miss+hints<=2?3:miss+hints<=6?2:1;
+    state.stars[8]=Math.max(state.stars[8]||0,st);save();setTot();SFX.win();
+    screen.innerHTML=`<div class="result"><div class="rbig">${bossImg(6)}<h2>新手村毕业！</h2><div style="display:flex;gap:8px">${starsRow(st,6)}</div><p style="margin:0">${st===3?'完美！老 Ctrl 大王心服口服。':'被大王笑了 '+miss+' 次。再打一次可以拿更多星星。'}</p>
+      <div class="recap">${['[Ctrl] → ⌘','[Backspace] → [delete]','[Home] → ⌘ + ←','[Ctrl + →] → ⌥ + →','右键 → 两指点按','[Alt + F4] → ⌘ + Q','[Win 键] → ⌘ + 空格','[Alt + Tab] → ⌘ + Tab'].map(x=>`<span>${kbd(x)}</span>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" id="again">再打一次</button><button class="btn go" id="m">回地图 ⏎</button></div></div>
+      <div class="item"><span class="ct">ITEM CARD · 毕业礼物</span><span class="tag">免费 · 必装</span><h3>Raycast</h3><p>${kbd('升级版的聚焦搜索。装好后把它设成 ⌘ + 空格，搜 App、算算术、查剪贴板历史、管理窗口都能一个框搞定。')}</p><p class="hint">键盘爷爷：「第 1 章完成！下一章我们去「访达」整理文件。」</p></div></div>`;
+    $('#again').onclick=bossLevel;$('#m').onclick=mapScreen;
+    H={key:e=>{if(e.key==='Enter'){e.preventDefault();mapScreen();}}};
+  }
+  later(round,500);
+}
+
+function start(){titleScreen();}
+try{window.claude?.hot?.snapshot(()=>state);}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>
+
+</body>
+</html>
