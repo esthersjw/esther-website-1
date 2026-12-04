@@ -95,7 +95,8 @@
     }
     .section-title {
       font-family: 'Noto Serif SC', serif; font-weight: 900;
-      font-size: clamp(1.6rem, 3.8vw, 2.55rem); line-height: 1.25; color: var(--ink);
+      font-size: clamp(1.5rem, 3.4vw, 2.45rem); line-height: 1.28; color: var(--ink);
+      text-wrap: balance;
     }
     .section-en {
       font-family: 'Fraunces', serif; font-style: italic; color: var(--ink-faint);
@@ -108,39 +109,47 @@
       padding: 0 4px;
     }
 
-    /* ========== Hero (Asymmetric 2-Col Editorial) ========== */
+    /* ========== Hero (Strict One-Screen Adaptive Editorial) ========== */
     .hero {
-      min-height: 92vh;
-      display: grid; grid-template-columns: 1.08fr 0.92fr;
-      align-items: center; gap: clamp(36px, 5vw, 72px);
-      padding: 7.5rem 2rem 4.5rem; max-width: 1220px; margin: 0 auto;
+      min-height: 100svh;
+      max-height: 920px;
+      display: grid; grid-template-columns: 1.12fr 0.88fr;
+      align-items: center; gap: clamp(28px, 4vw, 60px);
+      padding: clamp(4.6rem, 7.5vh, 5.8rem) 2rem clamp(1.6rem, 3.5vh, 2.8rem);
+      max-width: 1220px; margin: 0 auto;
     }
     .hero-kicker {
       display: inline-flex; align-items: center; gap: 10px;
-      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.16em;
-      text-transform: uppercase; color: var(--red); margin-bottom: 1.1rem;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--red); margin-bottom: clamp(0.6rem, 1.4vh, 1rem);
     }
     .hero h1 {
       font-family: 'Noto Serif SC', serif; font-weight: 900;
-      font-size: clamp(2.35rem, 5.4vw, 4.15rem); line-height: 1.18;
+      font-size: clamp(1.85rem, 3.7vw, 3.35rem); line-height: 1.22;
       color: var(--ink);
+    }
+    .hero h1 .hero-line {
+      display: block;
+      white-space: nowrap;
     }
     .hero-en {
       font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
-      font-size: clamp(1.05rem, 2vw, 1.45rem); color: var(--blue);
-      margin-top: 0.9rem; display: block;
+      font-size: clamp(0.95rem, 1.55vw, 1.3rem); color: var(--blue);
+      margin-top: clamp(0.45rem, 1vh, 0.75rem); display: block;
     }
     .hero-sub {
-      font-size: 1.02rem; color: var(--ink-light); margin-top: 1.4rem;
-      max-width: 540px; line-height: 1.88;
+      font-size: clamp(0.9rem, 1.1vw, 0.98rem); color: var(--ink-light);
+      margin-top: clamp(0.75rem, 1.8vh, 1.2rem);
+      max-width: 520px; line-height: 1.78;
     }
     .hero-actions {
-      display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      margin-top: clamp(1rem, 2.2vh, 1.55rem); align-items: center;
     }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-      padding: 0.82rem 1.55rem; border-radius: 12px; font-weight: 700;
-      font-size: 0.95rem; border: none; cursor: pointer;
+      padding: 0.72rem 1.4rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.92rem; border: none; cursor: pointer;
       transition: transform 0.16s ease, opacity 0.16s ease;
     }
     .btn:hover { transform: translateY(-2px); opacity: 0.94; }
@@ -151,10 +160,10 @@
     }
     .btn-secondary:hover { background: var(--yellow); color: var(--ink); border-radius: 12px; }
 
-    .hero-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.6rem; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: clamp(0.85rem, 1.8vh, 1.3rem); }
     .meta-pill {
       border: 1.5px solid rgba(43,127,216,0.32); color: var(--blue-deep);
-      border-radius: 100px; padding: 0.36em 0.95em; font-size: 0.8rem; font-weight: 500;
+      border-radius: 100px; padding: 0.3em 0.85em; font-size: 0.78rem; font-weight: 500;
       background: rgba(43,127,216,0.05);
     }
     .meta-pill--yellow {
@@ -164,30 +173,30 @@
       border-color: rgba(232,74,95,0.35); background: rgba(232,74,95,0.08); color: #b52a3d;
     }
     .hero-note {
-      font-family: 'Caveat', cursive; font-size: 1.48rem; color: var(--red);
-      margin-top: 1.4rem; display: inline-block;
+      font-family: 'Caveat', cursive; font-size: clamp(1.2rem, 1.8vw, 1.4rem); color: var(--red);
+      margin-top: clamp(0.7rem, 1.5vh, 1.1rem); display: inline-block;
     }
 
     /* Hero Right Visual: Pure CSS Tactile Workflow Diagram */
     .hero-visual {
-      position: relative; min-height: 450px;
+      position: relative; min-height: clamp(320px, 48vh, 410px);
       display: flex; align-items: center; justify-content: center;
     }
     .dash-circle {
-      position: absolute; width: min(400px, 88%); aspect-ratio: 1;
+      position: absolute; width: min(350px, 84%); aspect-ratio: 1;
       border: 2.5px dashed rgba(244,215,88,0.9); border-radius: 50%;
     }
     .dash-circle::after {
-      content: ''; position: absolute; inset: 18px;
+      content: ''; position: absolute; inset: 16px;
       border: 1.5px solid rgba(43,127,216,0.18); border-radius: 50%;
     }
     .flow-diagram {
-      position: relative; z-index: 2; width: min(370px, 92%);
-      display: flex; flex-direction: column; gap: 12px;
+      position: relative; z-index: 2; width: min(355px, 92%);
+      display: flex; flex-direction: column; gap: 10px;
     }
     .mock-card {
-      border-radius: 16px; padding: 1.15rem 1.25rem;
-      box-shadow: 0 10px 28px rgba(26,26,46,0.09);
+      border-radius: 14px; padding: 0.95rem 1.1rem;
+      box-shadow: 0 10px 26px rgba(26,26,46,0.09);
     }
     .mock-ob {
       background: #fffdf8; border: 1.5px solid rgba(26,26,46,0.12);
@@ -236,7 +245,8 @@
     .blue-band .label-caps { color: rgba(255,255,255,0.58); }
     .blue-band h2 {
       font-family: 'Noto Serif SC', serif; font-weight: 900;
-      font-size: clamp(1.55rem, 3.4vw, 2.4rem); line-height: 1.35; max-width: 780px;
+      font-size: clamp(1.5rem, 3.2vw, 2.3rem); line-height: 1.38; max-width: 780px;
+      text-wrap: balance;
     }
     .blue-band h2 .hl-box {
       background: var(--yellow); color: var(--ink);
@@ -456,7 +466,8 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 6rem; min-height: auto; }
+      .hero { grid-template-columns: 1fr; padding-top: 5.5rem; min-height: auto; }
+      .hero h1 { font-size: clamp(1.55rem, 6.8vw, 2.55rem); }
       .stat-grid { grid-template-columns: repeat(2, 1fr); }
       .install-grid, .cover-layout, .flow-steps, .engine-panel, .faq-grid { grid-template-columns: 1fr; }
     }
@@ -502,7 +513,10 @@
         </span>
         OBSIDIAN × X ARTICLES · OPEN SOURCE
       </span>
-      <h1>在 Obsidian 写完，<br>一键把图文同步到 <span class="hl-yellow">X 长文</span></h1>
+      <h1>
+        <span class="hero-line">在 Obsidian 写完，</span>
+        <span class="hero-line">一键同步到 <span class="hl-yellow">X 长文</span></span>
+      </h1>
       <span class="hero-en">Write in Obsidian, sync to X Articles in one click.</span>
       <p class="hero-sub">
         再也不用对着 X Articles 编辑器一张张手动传图、重排表格了。装好这套「Obsidian 插件 + 浏览器扩展」，点一下纸飞机按钮，双链本地图片、封面、标题、加粗、列表与表格转清单，全部本地直连自动填入 X 草稿箱。
