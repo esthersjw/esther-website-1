@@ -160,6 +160,7 @@ function VoteCard({ data, myToken, movedRef, onVote }) {
             <button
               key={i}
               className={`vote-op${mine ? ' mine' : ''}`}
+              disabled={!onVote}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
@@ -174,7 +175,7 @@ function VoteCard({ data, myToken, movedRef, onVote }) {
           );
         })}
       </div>
-      <div className="vote-total">{total} 人投过 · 点选项投票</div>
+      <div className="vote-total">{total} 人投过 · {onVote ? '点选项投票' : '历史投票已结束'}</div>
     </>
   );
 }
