@@ -24,7 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
+        env:
+          VITE_WB_SUPABASE_URL: ${{ vars.VITE_WB_SUPABASE_URL }}
+          VITE_WB_SUPABASE_ANON_KEY: ${{ vars.VITE_WB_SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
